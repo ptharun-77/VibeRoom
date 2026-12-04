@@ -1,246 +1,253 @@
-import React, { useState } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
-import { Search, KeyRound, Radio, Users, Lock, Sparkles, Filter } from 'lucide-react';
-import type { Room } from '../types';
-import { SAMPLE_TRACKS } from '../assets/sampleTracks';
-import { MOOD_CONFIGS } from '../features/mood/moodConfigs';
+import React, { useEffect, useMemo, useState } from 'react';
+import { useOutletContext, useSearchParams } from 'react-router-dom';
+import { Search, Radio, Filter, PlusCircle, Sparkles, RefreshCw } from 'lucide-react';
+import type { MoodType, Track } from '../types';
+import { ALL_MOODS, MOOD_CONFIGS } from '../features/mood/moodConfigs';
+import { ROOM_GENRES } from '../services/roomService';
+import { useAuthStore } from '../stores/useAuthStore';
+import { useRoomStore } from '../stores/useRoomStore';
+import { usePlayerStore } from '../stores/usePlayerStore';
+import { RoomCard } from '../components/rooms/RoomCard';
+import { LiquidButton } from '../components/ui/LiquidButton';
+
+interface OutletContextType {
+  openCreateModal?: () => void;
+}
 
 export const DiscoverPage: React.FC = () => {
-  const navigate = useNavigate();
-  const [search, setSearch] = useState('');
+  const outletContext = useOutletContext<OutletContextType | null>();
+  const [searchParams, setSearchParams] = useSearchParams();
+
+  const user = useAuthStore((state) => state.user);
+  const { rooms, isLoadingRooms, roomsError, loadRooms } = useRoomStore();
+  const { setCurrentTrack, play } = usePlayerStore();
+
+  const initialMoodParam = searchParams.get('mood') as MoodType | null;
+  const initialMood: MoodType | 'all' =
+    initialMoodParam && MOOD_CONFIGS[initialMoodParam] ? initialMoodParam : 'all';
+  const initialQuery = searchParams.get('q') || '';
+
+  const [search, setSearch] = useState(initialQuery);
+  const [selectedMood, setSelectedMood] = useState<MoodType | 'all'>(initialMood);
   const [selectedGenre, setSelectedGenre] = useState<string>('all');
-  const [inviteCodeInput, setInviteCodeInput] = useState('');
-  const [inviteError, setInviteError] = useState('');
 
-  // Sample rooms for exploration & immediate testing
-  const mockRooms: Room[] = [
-    {
-      id: 'room-late-night',
-      name: 'Midnight Lo-Fi Loft',
-      description: 'Chill instrumentals and rainy window beats for deep thought.',
-      mood: 'chill',
-      genre: 'Lo-Fi',
-      is_private: false,
-      created_by: 'usr_1',
-      created_at: new Date(Date.now() - 3600000).toISOString(),
-      member_count: 34,
-      current_track: SAMPLE_TRACKS[0],
-    },
-    {
-      id: 'room-coding-flow',
-      name: 'Full-Stack Hackathon Chamber',
-      description: 'High concentration synthwave and electronic focus rhythm.',
-      mood: 'focus',
-      genre: 'Synthwave',
-      is_private: false,
-      created_by: 'usr_2',
-      created_at: new Date(Date.now() - 7200000).toISOString(),
-      member_count: 67,
-      current_track: SAMPLE_TRACKS[1],
-    },
-    {
-      id: 'room-tamil-melodies',
-      name: 'Chennai Rain & Melodies',
-      description: 'Acoustic classics and soothing violin chords.',
-      mood: 'relaxed',
-      genre: 'Tamil Melody',
-      is_private: false,
-      created_by: 'usr_3',
-      created_at: new Date(Date.now() - 10800000).toISOString(),
-      member_count: 51,
-      current_track: SAMPLE_TRACKS[4],
-    },
-    {
-      id: 'room-workout-gym',
-      name: 'Iron Temple Energy',
-      description: 'Heavy bass drops and cardio pumping rhythm.',
-      mood: 'energetic',
-      genre: 'EDM',
-      is_private: false,
-      created_by: 'usr_4',
-      created_at: new Date(Date.now() - 1800000).toISOString(),
-      member_count: 22,
-      current_track: SAMPLE_TRACKS[3],
-    },
-    {
-      id: 'room-vip-session',
-      name: 'Secret Study Collective',
-      description: 'Private research group audio space.',
-      mood: 'focus',
-      genre: 'Ambient',
-      is_private: true,
-      invite_code: 'CODE42',
-      created_by: 'usr_5',
-      created_at: new Date(Date.now() - 400000).toISOString(),
-      member_count: 5,
-      current_track: SAMPLE_TRACKS[1],
-    },
-  ];
+  useEffect(() => {
+    void loadRooms();
+  }, [loadRooms]);
 
-  const handleJoinWithCode = (e: React.FormEvent) => {
-    e.preventDefault();
-    setInviteError('');
-    const code = inviteCodeInput.trim().toUpperCase();
-    if (!code) return;
-
-    const matched = mockRooms.find((r) => r.invite_code === code);
-    if (matched) {
-      navigate(`/room/${matched.id}`);
+  const handleMoodChange = (mood: MoodType | 'all') => {
+    setSelectedMood(mood);
+    if (mood === 'all') {
+      searchParams.delete('mood');
+      setSearchParams(searchParams, { replace: true });
     } else {
-      // Allow entering any arbitrary invite code for user testing
-      navigate(`/room/private-${code.toLowerCase()}`);
+      setSearchParams({ mood }, { replace: true });
     }
   };
 
-  const filteredRooms = mockRooms.filter((r) => {
-    const matchesSearch =
-      r.name.toLowerCase().includes(search.toLowerCase()) ||
-      r.description.toLowerCase().includes(search.toLowerCase());
-    const matchesGenre = selectedGenre === 'all' || r.genre === selectedGenre;
-    return matchesSearch && matchesGenre;
-  });
+  const handlePreviewTrack = (track: Track) => {
+    setCurrentTrack(track);
+    play();
+  };
+
+  const filteredRooms = useMemo(() => {
+    const query = search.trim().toLowerCase();
+    return rooms.filter((r) => {
+      if (r.is_private) return false;
+      const matchesMood = selectedMood === 'all' || r.mood === selectedMood;
+      const matchesGenre = selectedGenre === 'all' || r.genre === selectedGenre;
+      const hostName = r.host?.display_name.toLowerCase() || '';
+      const hostUsername = r.host?.username.toLowerCase() || '';
+      const matchesSearch =
+        !query ||
+        r.name.toLowerCase().includes(query) ||
+        r.description.toLowerCase().includes(query) ||
+        r.genre.toLowerCase().includes(query) ||
+        r.mood.toLowerCase().includes(query) ||
+        hostName.includes(query) ||
+        hostUsername.includes(query);
+
+      return matchesMood && matchesGenre && matchesSearch;
+    });
+  }, [rooms, search, selectedMood, selectedGenre]);
+
+  const handleResetFilters = () => {
+    setSearch('');
+    setSelectedGenre('all');
+    handleMoodChange('all');
+  };
 
   return (
-    <div className="max-w-7xl mx-auto px-4 lg:px-8 py-8 space-y-8">
-      {/* Page Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-3xl font-bold text-white flex items-center gap-2">
-            <Radio className="w-7 h-7 text-purple-400" />
-            <span>Discover Music Rooms</span>
+    <div className="pt-4 sm:pt-6 space-y-7">
+      {/* Page Header Bar */}
+      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5">
+        <div className="space-y-1.5">
+          <div className="inline-flex items-center gap-2 text-xs text-[#C4B8D4]">
+            <Sparkles className="w-3.5 h-3.5 text-[#F09ACB]" />
+            <span>Public Room Directory</span>
+          </div>
+          <h1 className="text-3xl sm:text-4xl font-bold text-[#F8F4FC] tracking-tight flex items-center gap-3">
+            <span>Discover Listening Rooms</span>
           </h1>
-          <p className="text-sm text-gray-400 mt-1">
-            Browse public listening sessions or unlock private rooms with an invitation code.
+          <p className="text-sm text-[#C4B8D4]">
+            Explore live public rooms by mood, genre, or host — or launch your own shared session.
           </p>
         </div>
 
-        {/* Private Code Form */}
-        <form
-          onSubmit={handleJoinWithCode}
-          className="flex items-center gap-2 bg-[#11141c] border border-[#232b3d] p-1.5 rounded-xl"
-        >
-          <div className="relative">
-            <KeyRound className="w-4 h-4 absolute left-3 top-3 text-purple-400" />
-            <input
-              type="text"
-              placeholder="Invite code (e.g. CODE42)"
-              value={inviteCodeInput}
-              onChange={(e) => setInviteCodeInput(e.target.value)}
-              className="bg-transparent pl-9 pr-3 py-1.5 text-xs text-white placeholder-gray-500 uppercase tracking-wider outline-none"
-            />
-          </div>
-          <button
-            type="submit"
-            className="bg-purple-600 hover:bg-purple-500 text-white text-xs font-semibold px-3 py-1.5 rounded-lg transition"
+        {outletContext?.openCreateModal && (
+          <LiquidButton
+            variant="primary"
+            size="md"
+            onClick={outletContext.openCreateModal}
+            className="whitespace-nowrap self-start lg:self-auto"
           >
-            Enter Room
-          </button>
-        </form>
+            <PlusCircle className="w-4 h-4" />
+            <span>{user ? 'Create Room' : 'Sign In to Create Room'}</span>
+          </LiquidButton>
+        )}
       </div>
 
-      {inviteError && (
-        <div className="text-xs text-red-400 bg-red-950/40 border border-red-900/50 p-2.5 rounded-xl">
-          {inviteError}
+      {roomsError && (
+        <div
+          role="alert"
+          className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-rose-200 bg-rose-950/50 border border-rose-400/35 p-4 rounded-2xl shadow-lg"
+        >
+          <span>{roomsError}</span>
+          <LiquidButton variant="glass" size="sm" onClick={() => void loadRooms()}>
+            <RefreshCw className="w-3.5 h-3.5" />
+            <span>Retry</span>
+          </LiquidButton>
         </div>
       )}
 
-      {/* Filter and Search Bar */}
-      <div className="flex flex-col sm:flex-row items-center gap-3">
-        <div className="relative flex-1 w-full">
-          <Search className="w-4 h-4 absolute left-3 top-3 text-gray-400" />
-          <input
-            type="text"
-            placeholder="Search rooms by title, description or mood..."
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            className="w-full bg-[#11141c] border border-[#232b3d] focus:border-purple-500 rounded-xl pl-9 pr-4 py-2 text-sm text-white outline-none transition"
-          />
-        </div>
+      {/* Glass Search, Genre & Mood Filter Panel */}
+      <div className="liquid-glass-panel rounded-[24px] p-4 sm:p-5 space-y-4">
+        <div className="flex flex-col md:flex-row items-stretch md:items-center gap-3">
+          <div className="relative flex-1">
+            <Search className="w-4 h-4 absolute left-4 top-3.5 text-[#968AA8]" />
+            <input
+              type="text"
+              placeholder="Search public rooms by name, host, genre, or mood..."
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              className="w-full bg-white/[0.06] border border-[#F8F4FC]/14 focus:border-[#F09ACB]/60 focus:bg-white/[0.09] rounded-full pl-11 pr-4 py-2.5 text-sm text-[#F8F4FC] outline-none transition placeholder-[#968AA8]"
+            />
+          </div>
 
-        <div className="flex items-center gap-2 w-full sm:w-auto">
-          <Filter className="w-4 h-4 text-gray-400" />
-          <select
-            value={selectedGenre}
-            onChange={(e) => setSelectedGenre(e.target.value)}
-            className="bg-[#11141c] border border-[#232b3d] rounded-xl px-3 py-2 text-xs text-gray-200 outline-none"
-          >
-            <option value="all">All Genres</option>
-            <option value="Lo-Fi">Lo-Fi</option>
-            <option value="Synthwave">Synthwave</option>
-            <option value="Tamil Melody">Tamil Melody</option>
-            <option value="EDM">EDM</option>
-            <option value="Ambient">Ambient</option>
-          </select>
-        </div>
-      </div>
-
-      {/* Room Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-        {filteredRooms.map((room) => {
-          const moodConfig = MOOD_CONFIGS[room.mood];
-          return (
-            <div
-              key={room.id}
-              className="bg-[#11141c] border border-[#232b3d] hover:border-purple-500/50 rounded-2xl p-5 flex flex-col justify-between transition group hover:shadow-xl"
+          <div className="flex items-center gap-2 shrink-0">
+            <Filter className="w-4 h-4 text-[#B69AFF] hidden sm:block" />
+            <select
+              value={selectedGenre}
+              onChange={(e) => setSelectedGenre(e.target.value)}
+              aria-label="Filter by genre"
+              className="w-full sm:w-auto bg-[#17112F]/90 border border-[#F8F4FC]/14 focus:border-[#B69AFF]/60 rounded-full px-4 py-2.5 text-sm text-[#F8F4FC] outline-none cursor-pointer transition"
             >
-              <div>
-                <div className="flex items-center justify-between mb-3">
-                  <span className="inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-full bg-[#161b26] border border-[#232b3d] text-gray-300">
-                    <span>{moodConfig.emoji}</span>
-                    <span>{moodConfig.label}</span>
-                  </span>
+              <option value="all">All Genres</option>
+              {ROOM_GENRES.map((genre) => (
+                <option key={genre} value={genre}>
+                  {genre}
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
 
-                  <div className="flex items-center gap-2">
-                    {room.is_private ? (
-                      <span className="flex items-center gap-1 text-[11px] text-amber-400 bg-amber-950/40 border border-amber-900/40 px-2 py-0.5 rounded-full">
-                        <Lock className="w-3 h-3" />
-                        <span>Private</span>
-                      </span>
-                    ) : (
-                      <span className="flex items-center gap-1 text-[11px] text-purple-300 bg-purple-950/60 border border-purple-800/40 px-2 py-0.5 rounded-full">
-                        <Users className="w-3 h-3" />
-                        <span>{room.member_count} listening</span>
-                      </span>
-                    )}
-                  </div>
-                </div>
+        {/* Liquid Mood Pills */}
+        <div className="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar">
+          <button
+            type="button"
+            onClick={() => handleMoodChange('all')}
+            className={`px-4 py-1.5 rounded-full text-xs font-semibold transition cursor-pointer shrink-0 ${
+              selectedMood === 'all'
+                ? 'bg-[#F8F4FC] text-[#17112F] shadow-sm'
+                : 'liquid-pill text-[#C4B8D4] hover:text-[#F8F4FC]'
+            }`}
+          >
+            All Moods
+          </button>
 
-                <h3 className="text-lg font-bold text-white group-hover:text-purple-300 transition">
-                  {room.name}
-                </h3>
-                <p className="text-xs text-gray-400 mt-1 line-clamp-2 leading-relaxed">
-                  {room.description}
-                </p>
-
-                {room.current_track && (
-                  <div className="mt-4 p-2.5 rounded-xl bg-[#161b26] border border-[#232b3d] flex items-center gap-3">
-                    <img
-                      src={room.current_track.cover_url}
-                      alt={room.current_track.title}
-                      className="w-9 h-9 rounded-lg object-cover"
-                    />
-                    <div className="overflow-hidden">
-                      <p className="text-[11px] text-gray-400 uppercase tracking-wider">Now Playing</p>
-                      <p className="text-xs font-semibold text-gray-200 truncate">{room.current_track.title}</p>
-                    </div>
-                  </div>
-                )}
-              </div>
-
-              <div className="mt-5 pt-4 border-t border-[#232b3d] flex items-center justify-between">
-                <span className="text-xs text-gray-500">{room.genre}</span>
-                <Link
-                  to={`/room/${room.id}`}
-                  className="bg-purple-600 hover:bg-purple-500 text-white text-xs font-semibold px-4 py-1.5 rounded-lg transition"
-                >
-                  Join Room
-                </Link>
-              </div>
-            </div>
-          );
-        })}
+          {ALL_MOODS.map((m) => {
+            const isSelected = selectedMood === m.id;
+            return (
+              <button
+                key={m.id}
+                type="button"
+                onClick={() => handleMoodChange(m.id)}
+                className={`px-4 py-1.5 rounded-full text-xs font-semibold transition flex items-center gap-1.5 cursor-pointer shrink-0 ${
+                  isSelected
+                    ? 'bg-[#F8F4FC] text-[#17112F] shadow-sm'
+                    : 'liquid-pill text-[#C4B8D4] hover:text-[#F8F4FC]'
+                }`}
+              >
+                <span>{m.emoji}</span>
+                <span>{m.label}</span>
+              </button>
+            );
+          })}
+        </div>
       </div>
+
+      {/* Results Header */}
+      <div className="flex items-center justify-between text-xs text-[#C4B8D4]">
+        <span>
+          Showing <strong className="text-[#F8F4FC]">{filteredRooms.length}</strong> public room
+          {filteredRooms.length === 1 ? '' : 's'}
+        </span>
+        {(search || selectedMood !== 'all' || selectedGenre !== 'all') && (
+          <button
+            type="button"
+            onClick={handleResetFilters}
+            className="text-[#F09ACB] hover:text-[#F8F4FC] font-medium transition cursor-pointer"
+          >
+            Clear filters
+          </button>
+        )}
+      </div>
+
+      {/* Room Cards Grid */}
+      {isLoadingRooms ? (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+          {[1, 2, 3, 4].map((n) => (
+            <div
+              key={n}
+              className="h-72 rounded-[22px] liquid-glass animate-pulse"
+            />
+          ))}
+        </div>
+      ) : filteredRooms.length > 0 ? (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+          {filteredRooms.map((room) => (
+            <RoomCard key={room.id} room={room} onPreviewTrack={handlePreviewTrack} />
+          ))}
+        </div>
+      ) : (
+        <div className="text-center py-16 px-4 liquid-glass-panel rounded-[28px] space-y-4">
+          <div className="w-14 h-14 bg-white/[0.08] border border-white/15 rounded-2xl flex items-center justify-center mx-auto">
+            <Radio className="w-6 h-6 text-[#F09ACB]" />
+          </div>
+          <div className="space-y-1">
+            <h3 className="text-lg font-bold text-[#F8F4FC]">No public rooms match your filters</h3>
+            <p className="text-xs text-[#C4B8D4] max-w-md mx-auto">
+              {rooms.length === 0
+                ? 'No public rooms have been created yet. Start the first live lounge for the community!'
+                : 'Try adjusting your mood, genre, or search filter, or launch a new room.'}
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
+            {(search || selectedMood !== 'all' || selectedGenre !== 'all') && (
+              <LiquidButton variant="glass" size="sm" onClick={handleResetFilters}>
+                Reset Filters
+              </LiquidButton>
+            )}
+            {outletContext?.openCreateModal && (
+              <LiquidButton variant="primary" size="sm" onClick={outletContext.openCreateModal}>
+                <Sparkles className="w-3.5 h-3.5" />
+                <span>{user ? 'Create Public Room' : 'Sign In to Create Room'}</span>
+              </LiquidButton>
+            )}
+          </div>
+        </div>
+      )}
     </div>
   );
 };
-

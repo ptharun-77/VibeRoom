@@ -1,237 +1,161 @@
-import React, { useState, useEffect } from 'react';
-import { useSearchParams, Link } from 'react-router-dom';
-import { Sparkles, Users, ArrowRight } from 'lucide-react';
-import type { MoodType, Room } from '../types';
+import React, { useEffect, useMemo } from 'react';
+import { useSearchParams } from 'react-router-dom';
+import { motion, AnimatePresence } from 'framer-motion';
+import { Sparkles, Radio } from 'lucide-react';
+import type { MoodType, Track } from '../types';
 import { ALL_MOODS, MOOD_CONFIGS } from '../features/mood/moodConfigs';
 import { SAMPLE_TRACKS } from '../assets/sampleTracks';
+import { usePlayerStore } from '../stores/usePlayerStore';
+import { useRoomStore } from '../stores/useRoomStore';
+import { RoomCard } from '../components/rooms/RoomCard';
 
 export const MoodDiscoveryPage: React.FC = () => {
   const [searchParams, setSearchParams] = useSearchParams();
-  const initialMood = (searchParams.get('mood') as MoodType) || 'chill';
-  const [selectedMood, setSelectedMood] = useState<MoodType>(initialMood);
+  const urlMood = searchParams.get('mood') as MoodType;
+  const selectedMood: MoodType = urlMood && MOOD_CONFIGS[urlMood] ? urlMood : 'chill';
+
+  const { setCurrentTrack, play } = usePlayerStore();
+  const { rooms, loadRooms } = useRoomStore();
 
   useEffect(() => {
-    const param = searchParams.get('mood') as MoodType;
-    if (param && MOOD_CONFIGS[param]) {
-      setSelectedMood(param);
-    }
-  }, [searchParams]);
+    void loadRooms();
+  }, [loadRooms]);
 
   const handleSelectMood = (mood: MoodType) => {
-    setSelectedMood(mood);
     setSearchParams({ mood });
   };
 
-  const currentMoodConfig = MOOD_CONFIGS[selectedMood];
-
-  // Rule-based mock room matching for each mood
-  const moodRooms: Record<MoodType, Room[]> = {
-    chill: [
-      {
-        id: 'room-chill-1',
-        name: 'Late Night Coding & Tea',
-        description: 'Lo-fi beats to relax, code and think to.',
-        mood: 'chill',
-        genre: 'Lo-Fi',
-        is_private: false,
-        created_by: 'usr_1',
-        created_at: new Date().toISOString(),
-        member_count: 42,
-        current_track: SAMPLE_TRACKS[0],
-      },
-      {
-        id: 'room-chill-2',
-        name: 'Rainy Rooftop Resonance',
-        description: 'Cozy ambient soundscapes with distant thunder.',
-        mood: 'chill',
-        genre: 'Ambient',
-        is_private: false,
-        created_by: 'usr_2',
-        created_at: new Date().toISOString(),
-        member_count: 18,
-        current_track: SAMPLE_TRACKS[4],
-      },
-    ],
-    focus: [
-      {
-        id: 'room-focus-1',
-        name: 'Deep Algorithmic Flow',
-        description: 'Zero distractions. Binary synth rhythms for high productivity.',
-        mood: 'focus',
-        genre: 'Synthwave',
-        is_private: false,
-        created_by: 'usr_3',
-        created_at: new Date().toISOString(),
-        member_count: 65,
-        current_track: SAMPLE_TRACKS[1],
-      },
-      {
-        id: 'room-focus-2',
-        name: 'Library of Alexandria Audio',
-        description: 'Binaural study frequencies for intense exam prep.',
-        mood: 'focus',
-        genre: 'Acoustic / Minimal',
-        is_private: false,
-        created_by: 'usr_4',
-        created_at: new Date().toISOString(),
-        member_count: 27,
-        current_track: SAMPLE_TRACKS[1],
-      },
-    ],
-    happy: [
-      {
-        id: 'room-happy-1',
-        name: 'Solar Euphoria',
-        description: 'Bright synthesizers and uplifting chord progressions.',
-        mood: 'happy',
-        genre: 'Indie Dance',
-        is_private: false,
-        created_by: 'usr_5',
-        created_at: new Date().toISOString(),
-        member_count: 33,
-        current_track: SAMPLE_TRACKS[2],
-      },
-    ],
-    energetic: [
-      {
-        id: 'room-energy-1',
-        name: 'Hyperdrive Cardio Zone',
-        description: 'Fast BPM electronic tracks to fuel workout endurance.',
-        mood: 'energetic',
-        genre: 'Electro / Bass',
-        is_private: false,
-        created_by: 'usr_6',
-        created_at: new Date().toISOString(),
-        member_count: 48,
-        current_track: SAMPLE_TRACKS[3],
-      },
-    ],
-    relaxed: [
-      {
-        id: 'room-relaxed-1',
-        name: 'Green Tea & Acoustic Strings',
-        description: 'Unwind your thoughts with delicate fingerstyle guitar.',
-        mood: 'relaxed',
-        genre: 'Acoustic',
-        is_private: false,
-        created_by: 'usr_7',
-        created_at: new Date().toISOString(),
-        member_count: 29,
-        current_track: SAMPLE_TRACKS[4],
-      },
-    ],
+  const handlePreviewTrack = (track: Track) => {
+    setCurrentTrack(track);
+    play();
   };
 
-  const activeRooms = moodRooms[selectedMood] || [];
+  const currentMoodConfig = MOOD_CONFIGS[selectedMood];
+  const activeRooms = useMemo(
+    () => rooms.filter((room) => !room.is_private && room.mood === selectedMood),
+    [rooms, selectedMood]
+  );
 
   return (
-    <div className="max-w-7xl mx-auto px-4 lg:px-8 py-8 space-y-8">
-      {/* Header */}
-      <div>
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-950/70 border border-purple-800/40 text-purple-300 text-xs font-semibold mb-3">
-          <Sparkles className="w-3.5 h-3.5" />
-          <span>Mood-Driven Engine</span>
+    <div className="pt-4 sm:pt-6 space-y-8">
+      {/* Editorial Header */}
+      <div className="space-y-2">
+        <div className="inline-flex items-center gap-2 text-xs text-[#C4B8D4]">
+          <Sparkles className="w-3.5 h-3.5 text-[#F09ACB]" />
+          <span>Mood Frequency Engine</span>
         </div>
-        <h1 className="text-3xl font-bold text-white">How do you want to feel right now?</h1>
-        <p className="text-sm text-gray-400 mt-1">
-          Select a mood frequency to discover rooms tuned to your exact emotional and mental state.
+        <h1 className="text-3xl sm:text-4xl font-bold text-[#F8F4FC] tracking-tight">
+          How does tonight feel?
+        </h1>
+        <p className="text-sm text-[#C4B8D4] max-w-2xl leading-relaxed">
+          Pick a mood spectrum to filter live public listening rooms tuned to that atmosphere.
         </p>
       </div>
 
-      {/* Interactive Mood Cards */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
-        {ALL_MOODS.map((m) => {
+      {/* 5 Gradient Liquid-Glass Mood Tiles */}
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3.5">
+        {ALL_MOODS.map((m, idx) => {
           const isSelected = selectedMood === m.id;
+          const tileArt = SAMPLE_TRACKS[idx % SAMPLE_TRACKS.length].artwork_url;
+
           return (
-            <button
+            <motion.button
               key={m.id}
+              type="button"
               onClick={() => handleSelectMood(m.id)}
-              className={`p-5 rounded-2xl text-left border transition relative overflow-hidden group ${
+              whileHover={{ y: -3 }}
+              whileTap={{ scale: 0.98 }}
+              className={`relative p-4 h-32 rounded-[20px] flex flex-col justify-between text-left transition-all cursor-pointer overflow-hidden bg-gradient-to-br ${m.bgGradient} border ${
                 isSelected
-                  ? `bg-gradient-to-br ${m.bgGradient} bg-[#161b26] border-purple-500 shadow-xl ring-2 ring-purple-500/40`
-                  : 'bg-[#11141c] border-[#232b3d] hover:border-gray-600'
+                  ? 'border-[#F8F4FC]/80 ring-1 ring-[#F8F4FC]/45 shadow-[0_14px_34px_rgba(240,154,203,0.22)]'
+                  : `${m.accentBorder} opacity-88 hover:opacity-100`
               }`}
             >
-              <div className="text-3xl mb-3 group-hover:scale-110 transition-transform">
-                {m.emoji}
+              <div className="flex items-start justify-between">
+                <div className="w-12 h-9 rounded-lg overflow-hidden border border-white/25 relative">
+                  <img src={tileArt} alt={m.label} className="w-full h-full object-cover" />
+                  <span className="absolute inset-0 bg-black/25 flex items-center justify-center text-sm">
+                    {m.emoji}
+                  </span>
+                </div>
+                {isSelected && (
+                  <span className="px-2.5 py-0.5 rounded-full bg-[#F8F4FC] text-[#17112F] text-[10px] font-bold">
+                    Selected
+                  </span>
+                )}
               </div>
-              <h3 className="font-bold text-base text-white">{m.label}</h3>
-              <p className="text-xs text-gray-400 mt-1 line-clamp-2 leading-relaxed">
-                {m.description}
-              </p>
-            </button>
+
+              <div>
+                <div className="text-base font-bold text-[#F8F4FC] tracking-tight">{m.label}</div>
+                <div className="text-[11px] text-[#F8F4FC]/75 truncate">
+                  {m.description}
+                </div>
+              </div>
+            </motion.button>
           );
         })}
       </div>
 
-      {/* Mood Showcase Banner */}
-      <div
-        className={`p-6 rounded-3xl bg-gradient-to-r ${currentMoodConfig.bgGradient} bg-[#11141c] border border-[#232b3d] flex flex-col sm:flex-row items-center justify-between gap-4`}
-      >
-        <div className="flex items-center gap-4">
-          <span className="text-4xl">{currentMoodConfig.emoji}</span>
-          <div>
-            <h2 className="text-xl font-bold text-white">
-              Currently tuned to <span style={{ color: currentMoodConfig.color }}>{currentMoodConfig.label}</span>
-            </h2>
-            <p className="text-xs text-gray-300 mt-0.5">{currentMoodConfig.description}</p>
-          </div>
-        </div>
-        <span className="text-xs text-gray-400 bg-[#161b26] px-3 py-1.5 rounded-full border border-[#232b3d]">
-          {activeRooms.length} active room(s)
-        </span>
-      </div>
-
-      {/* Matching Rooms Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-        {activeRooms.map((room) => (
-          <div
-            key={room.id}
-            className="bg-[#11141c] border border-[#232b3d] hover:border-purple-500/50 rounded-2xl p-6 transition flex flex-col justify-between"
-          >
-            <div>
-              <div className="flex items-center justify-between mb-3">
-                <span className="text-xs uppercase tracking-wider font-semibold text-gray-400 bg-[#161b26] px-2.5 py-1 rounded-full border border-[#232b3d]">
-                  {room.genre}
-                </span>
-                <span className="flex items-center gap-1.5 text-xs text-purple-300 bg-purple-950/60 px-2.5 py-1 rounded-full border border-purple-800/40">
-                  <Users className="w-3.5 h-3.5" />
-                  <span>{room.member_count} connected</span>
-                </span>
+      {/* Selected Mood Showcase Banner */}
+      <AnimatePresence mode="wait">
+        <motion.div
+          key={selectedMood}
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -10 }}
+          transition={{ duration: 0.25 }}
+          className="liquid-glass-panel rounded-[28px] p-6 sm:p-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6 relative overflow-hidden"
+        >
+          <div className="flex items-center gap-4 sm:gap-5 relative z-10">
+            <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-gradient-to-br from-white/15 to-white/5 border border-white/20 flex items-center justify-center text-4xl shadow-xl shrink-0">
+              {currentMoodConfig.emoji}
+            </div>
+            <div className="space-y-1">
+              <div className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#F09ACB]">
+                Active Atmosphere
               </div>
-
-              <h3 className="text-xl font-bold text-white">{room.name}</h3>
-              <p className="text-xs text-gray-400 mt-1.5 leading-relaxed">{room.description}</p>
-
-              {room.current_track && (
-                <div className="mt-4 p-3 rounded-xl bg-[#161b26] border border-[#232b3d] flex items-center gap-3">
-                  <img
-                    src={room.current_track.cover_url}
-                    alt={room.current_track.title}
-                    className="w-10 h-10 rounded-lg object-cover"
-                  />
-                  <div>
-                    <p className="text-[11px] text-gray-400">Current Track</p>
-                    <p className="text-xs font-semibold text-gray-100">{room.current_track.title}</p>
-                    <p className="text-[11px] text-gray-400">{room.current_track.artist}</p>
-                  </div>
-                </div>
-              )}
-            </div>
-
-            <div className="mt-6 pt-4 border-t border-[#232b3d] flex items-center justify-end">
-              <Link
-                to={`/room/${room.id}`}
-                className="flex items-center gap-1.5 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white text-xs font-semibold px-4 py-2 rounded-xl transition shadow-md"
-              >
-                <span>Tune into Room</span>
-                <ArrowRight className="w-4 h-4" />
-              </Link>
+              <h2 className="text-2xl sm:text-3xl font-bold text-[#F8F4FC] tracking-tight">
+                {currentMoodConfig.label} Frequency
+              </h2>
+              <p className="text-xs sm:text-sm text-[#C4B8D4] max-w-xl leading-relaxed">
+                {currentMoodConfig.description}
+              </p>
             </div>
           </div>
-        ))}
-      </div>
+
+          <div className="px-4 py-2 rounded-full bg-white/[0.08] border border-white/14 text-xs text-[#F8F4FC] font-semibold shrink-0 flex items-center gap-2">
+            <Radio className="w-3.5 h-3.5 text-[#F09ACB]" />
+            <span>
+              {activeRooms.length} Live {activeRooms.length === 1 ? 'Room' : 'Rooms'}
+            </span>
+          </div>
+        </motion.div>
+      </AnimatePresence>
+
+      {/* Filtered Room Grid */}
+      <section className="space-y-4">
+        <h3 className="text-lg font-bold text-[#F8F4FC]">
+          Live {currentMoodConfig.label} Rooms
+        </h3>
+
+        {activeRooms.length > 0 ? (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+            {activeRooms.map((room) => (
+              <RoomCard key={room.id} room={room} onPreviewTrack={handlePreviewTrack} />
+            ))}
+          </div>
+        ) : (
+          <div className="text-center py-14 px-4 liquid-glass rounded-[24px] space-y-2">
+            <span className="text-4xl block mb-2">{currentMoodConfig.emoji}</span>
+            <h4 className="text-base font-bold text-[#F8F4FC]">
+              No active {currentMoodConfig.label.toLowerCase()} rooms right now
+            </h4>
+            <p className="text-xs text-[#C4B8D4] max-w-sm mx-auto">
+              Switch moods above or create a public {currentMoodConfig.label.toLowerCase()} room from the top bar.
+            </p>
+          </div>
+        )}
+      </section>
     </div>
   );
 };
-

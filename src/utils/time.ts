@@ -23,3 +23,10 @@ export function formatRelativeTime(dateString: string): string {
   return `${Math.floor(diffInSeconds / 86400)}d ago`;
 }
 
+/**
+ * Returns the current UTC ISO timestamp string.
+ */
+export function getCurrentIsoTimestamp(): string {
+  return new Date().toISOString();
+}
+

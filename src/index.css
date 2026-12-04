@@ -1,39 +1,208 @@
 @import "tailwindcss";
 
-@layer base {
-  :root {
-    --bg-main: #0a0c10;
-    --bg-surface: #11141c;
-    --bg-card: #161b26;
-    --border-subtle: #232b3d;
-    --accent-purple: #8b5cf6;
-    --accent-indigo: #6366f1;
-  }
+:root {
+  /* Core VibeRoom Nocturne-Inspired Liquid-Glass Palette */
+  --bg-burgundy: #210F23;
+  --bg-midnight: #17112F;
+  --bg-navy: #100F22;
+  --bg-elevated: rgba(255, 255, 255, 0.07);
+  --bg-glass-purple: rgba(111, 75, 160, 0.18);
+  --bg-glass-burgundy: rgba(145, 55, 105, 0.16);
+  --bg-glass-panel: rgba(34, 24, 68, 0.56);
 
+  /* Text Tokens */
+  --text-primary: #F8F4FC;
+  --text-secondary: #C4B8D4;
+  --text-muted: #968AA8;
+
+  /* Accent Tokens */
+  --accent-lavender: #B69AFF;
+  --accent-pink: #F09ACB;
+  --accent-magenta: #D85CBA;
+  --accent-violet: #8B5CF6;
+  --accent-blue: #849BFF;
+
+  /* Mood Defaults */
+  --mood-primary: #8B5CF6;
+  --mood-secondary: #D85CBA;
+  --mood-glow: rgba(182, 154, 255, 0.28);
+
+  /* Glass Borders */
+  --glass-border: rgba(248, 244, 252, 0.14);
+  --glass-border-strong: rgba(248, 244, 252, 0.24);
+  --glass-highlight: rgba(255, 255, 255, 0.16);
+}
+
+@layer base {
+  html,
   body {
-    margin: 0;
-    min-height: 100vh;
-    background-color: #0a0c10;
-    color: #f3f4f6;
-    font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+    background: linear-gradient(135deg, #210F23 0%, #17112F 52%, #100F22 100%);
+    background-attachment: fixed;
+    color: var(--text-primary);
+    font-family: 'Plus Jakarta Sans', 'Outfit', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    letter-spacing: -0.01em;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    min-height: 100vh;
     overflow-x: hidden;
   }
 
-  /* Custom scrollbar for dark modern music room theme */
-  ::-webkit-scrollbar {
-    width: 6px;
-    height: 6px;
+  ::selection {
+    background: rgba(240, 154, 203, 0.32);
+    color: #F8F4FC;
   }
-  ::-webkit-scrollbar-track {
-    background: #0a0c10;
+}
+
+/* Base Liquid Glass Surfaces */
+.liquid-glass {
+  background: linear-gradient(145deg, rgba(111, 75, 160, 0.22) 0%, rgba(34, 24, 68, 0.52) 100%);
+  backdrop-filter: blur(22px) saturate(155%);
+  -webkit-backdrop-filter: blur(22px) saturate(155%);
+  border: 1px solid var(--glass-border);
+  box-shadow:
+    inset 0 1px 0 0 var(--glass-highlight),
+    0 14px 36px rgba(10, 6, 22, 0.42);
+}
+
+.liquid-glass-panel {
+  background: linear-gradient(165deg, rgba(111, 75, 160, 0.28) 0%, rgba(44, 31, 88, 0.62) 48%, rgba(23, 17, 47, 0.78) 100%);
+  backdrop-filter: blur(28px) saturate(165%);
+  -webkit-backdrop-filter: blur(28px) saturate(165%);
+  border: 1px solid rgba(248, 244, 252, 0.16);
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.18),
+    inset 0 -1px 0 0 rgba(182, 154, 255, 0.08),
+    0 24px 60px rgba(8, 5, 20, 0.56);
+}
+
+.liquid-glass-card {
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.08) 0%, rgba(111, 75, 160, 0.16) 55%, rgba(23, 17, 47, 0.62) 100%);
+  backdrop-filter: blur(18px) saturate(145%);
+  -webkit-backdrop-filter: blur(18px) saturate(145%);
+  border: 1px solid var(--glass-border);
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.14),
+    0 12px 32px rgba(9, 6, 20, 0.38);
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+}
+
+.liquid-glass-card:hover {
+  border-color: var(--glass-border-strong);
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.22),
+    0 18px 42px rgba(10, 6, 24, 0.52),
+    0 0 28px rgba(182, 154, 255, 0.12);
+}
+
+.liquid-pill {
+  background: rgba(255, 255, 255, 0.07);
+  backdrop-filter: blur(16px) saturate(150%);
+  -webkit-backdrop-filter: blur(16px) saturate(150%);
+  border: 1px solid rgba(248, 244, 252, 0.14);
+  box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.14);
+  transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.liquid-pill:hover {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(248, 244, 252, 0.24);
+}
+
+.text-gradient-vibe {
+  background: linear-gradient(95deg, #F09ACB 0%, #B69AFF 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Custom Range Scrub Bar */
+input[type="range"].vibe-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+input[type="range"].vibe-slider::-webkit-slider-runnable-track {
+  height: 5px;
+  border-radius: 9999px;
+}
+
+input[type="range"].vibe-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 14px;
+  width: 14px;
+  border-radius: 9999px;
+  background: #F8F4FC;
+  border: 2px solid #F09ACB;
+  box-shadow: 0 2px 8px rgba(10, 6, 22, 0.55);
+  margin-top: -4.5px;
+  transition: transform 0.15s ease;
+}
+
+input[type="range"].vibe-slider:hover::-webkit-slider-thumb {
+  transform: scale(1.15);
+}
+
+/* Vinyl rotation animation */
+@keyframes vinyl-spin {
+  from {
+    transform: rotate(0deg);
   }
-  ::-webkit-scrollbar-thumb {
-    background: #232b3d;
-    border-radius: 9999px;
+  to {
+    transform: rotate(360deg);
   }
-  ::-webkit-scrollbar-thumb:hover {
-    background: #36415d;
+}
+
+.vinyl-disc {
+  animation: vinyl-spin 16s linear infinite;
+}
+
+.vinyl-disc-paused {
+  animation-play-state: paused;
+}
+
+/* Custom subtle scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(196, 184, 212, 0.22);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(240, 154, 203, 0.42);
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Accessibility: Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .vinyl-disc {
+    animation: none !important;
   }
 }

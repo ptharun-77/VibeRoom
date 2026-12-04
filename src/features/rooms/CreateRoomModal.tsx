@@ -1,11 +1,13 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { X, Lock, Globe, Sparkles } from 'lucide-react';
-import type { MoodType, Room } from '../../types';
+import { motion, AnimatePresence } from 'framer-motion';
+import { X, Globe, Sparkles, AlertCircle, Loader2 } from 'lucide-react';
+import type { MoodType } from '../../types';
 import { ALL_MOODS } from '../mood/moodConfigs';
 import { useRoomStore } from '../../stores/useRoomStore';
 import { useAuthStore } from '../../stores/useAuthStore';
-import { SAMPLE_TRACKS } from '../../assets/sampleTracks';
+import { ROOM_GENRES, validateCreateRoomInput } from '../../services/roomService';
+import { LiquidButton } from '../../components/ui/LiquidButton';
 
 interface CreateRoomModalProps {
   isOpen: boolean;
@@ -15,166 +17,231 @@ interface CreateRoomModalProps {
 export const CreateRoomModal: React.FC<CreateRoomModalProps> = ({ isOpen, onClose }) => {
   const navigate = useNavigate();
   const user = useAuthStore((state) => state.user);
-  const setActiveRoom = useRoomStore((state) => state.setActiveRoom);
+  const createRoom = useRoomStore((state) => state.createRoom);
 
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
   const [mood, setMood] = useState<MoodType>('chill');
-  const [genre, setGenre] = useState('Lo-Fi');
-  const [isPrivate, setIsPrivate] = useState(false);
+  const [genre, setGenre] = useState<string>(ROOM_GENRES[0]);
+  const [formError, setFormError] = useState<string | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  if (!isOpen) return null;
+  const resetAndClose = () => {
+    setFormError(null);
+    onClose();
+  };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name.trim()) return;
+    setFormError(null);
 
-    const roomId = `room-${Date.now().toString(36)}`;
-    const inviteCode = isPrivate
-      ? Math.random().toString(36).substring(2, 8).toUpperCase()
-      : undefined;
+    if (!user) {
+      resetAndClose();
+      navigate('/login');
+      return;
+    }
 
-    const newRoom: Room = {
-      id: roomId,
-      name: name.trim(),
-      description: description.trim() || 'A space to vibe together.',
+    const input = {
+      name,
+      description,
       mood,
       genre,
-      is_private: isPrivate,
-      invite_code: inviteCode,
-      created_by: user?.id || 'anonymous',
-      created_at: new Date().toISOString(),
-      member_count: 1,
-      current_track: SAMPLE_TRACKS[0],
-      host: user || undefined,
+      isPrivate: false,
     };
 
-    setActiveRoom(newRoom);
+    const validationError = validateCreateRoomInput(input);
+    if (validationError) {
+      setFormError(validationError);
+      return;
+    }
+
+    setIsSubmitting(true);
+    const { room, error } = await createRoom(input, user);
+    setIsSubmitting(false);
+
+    if (error || !room) {
+      setFormError(error || 'Unable to create room. Please try again.');
+      return;
+    }
+
+    setName('');
+    setDescription('');
+    setMood('chill');
+    setGenre(ROOM_GENRES[0]);
+    setFormError(null);
     onClose();
-    navigate(`/room/${roomId}`);
+    navigate(`/room/${room.id}`);
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm animate-fade-in">
-      <div className="bg-[#11141c] border border-[#232b3d] rounded-2xl w-full max-w-lg p-6 shadow-2xl relative text-gray-100">
-        <button
-          onClick={onClose}
-          className="absolute top-4 right-4 text-gray-400 hover:text-white transition"
-          aria-label="Close"
-        >
-          <X className="w-5 h-5" />
-        </button>
+    <AnimatePresence>
+      {isOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+          {/* Liquid backdrop with heavy blur */}
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={resetAndClose}
+            className="fixed inset-0 bg-[#100F22]/80 backdrop-blur-xl"
+          />
 
-        <div className="flex items-center gap-2 mb-4 text-purple-400">
-          <Sparkles className="w-5 h-5" />
-          <h2 className="text-xl font-bold text-white">Create a Music Room</h2>
-        </div>
+          {/* Modal Card with 3D Spring Zoom */}
+          <motion.div
+            initial={{ scale: 0.9, opacity: 0, y: 20 }}
+            animate={{ scale: 1, opacity: 1, y: 0 }}
+            exit={{ scale: 0.9, opacity: 0, y: 20 }}
+            transition={{ type: 'spring', stiffness: 350, damping: 28 }}
+            className="liquid-glass-panel rounded-[28px] w-full max-w-lg p-6 sm:p-8 text-[#F8F4FC] relative z-10 overflow-hidden"
+          >
+            {/* Top Light Flare */}
+            <span className="absolute inset-x-0 top-0 h-[1px] bg-gradient-to-r from-transparent via-[#F09ACB]/60 to-transparent pointer-events-none" />
 
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div>
-            <label className="block text-xs font-semibold text-gray-400 uppercase tracking-wider mb-1.5">
-              Room Name *
-            </label>
-            <input
-              type="text"
-              required
-              placeholder="e.g. Midnight Lo-Fi Sanctuary"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              className="w-full bg-[#161b26] border border-[#232b3d] focus:border-purple-500 rounded-xl px-4 py-2.5 text-sm outline-none text-white transition placeholder-gray-500"
-            />
-          </div>
-
-          <div>
-            <label className="block text-xs font-semibold text-gray-400 uppercase tracking-wider mb-1.5">
-              Description
-            </label>
-            <input
-              type="text"
-              placeholder="What is the mood of this room?"
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-              className="w-full bg-[#161b26] border border-[#232b3d] focus:border-purple-500 rounded-xl px-4 py-2.5 text-sm outline-none text-white transition placeholder-gray-500"
-            />
-          </div>
-
-          <div>
-            <label className="block text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2">
-              Select Room Mood
-            </label>
-            <div className="grid grid-cols-5 gap-2">
-              {ALL_MOODS.map((m) => (
-                <button
-                  key={m.id}
-                  type="button"
-                  onClick={() => setMood(m.id)}
-                  className={`flex flex-col items-center justify-center p-2 rounded-xl border text-xs font-medium transition ${
-                    mood === m.id
-                      ? 'bg-purple-600/20 border-purple-500 text-white shadow-md'
-                      : 'bg-[#161b26] border-[#232b3d] text-gray-400 hover:border-gray-600'
-                  }`}
-                >
-                  <span className="text-xl mb-1">{m.emoji}</span>
-                  <span className="truncate w-full text-center">{m.label}</span>
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div>
-            <label className="block text-xs font-semibold text-gray-400 uppercase tracking-wider mb-1.5">
-              Genre / Tag
-            </label>
-            <select
-              value={genre}
-              onChange={(e) => setGenre(e.target.value)}
-              className="w-full bg-[#161b26] border border-[#232b3d] focus:border-purple-500 rounded-xl px-4 py-2.5 text-sm outline-none text-white transition"
-            >
-              <option value="Lo-Fi">Lo-Fi / Ambient</option>
-              <option value="Coding Focus">Coding Focus / Synthwave</option>
-              <option value="Tamil Melody">Tamil Melodies</option>
-              <option value="EDM / Energy">EDM / Workout Energy</option>
-              <option value="Acoustic">Acoustic / Indie</option>
-            </select>
-          </div>
-
-          {/* Privacy Toggle */}
-          <div className="pt-2 border-t border-[#232b3d] flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              {isPrivate ? (
-                <Lock className="w-4 h-4 text-purple-400" />
-              ) : (
-                <Globe className="w-4 h-4 text-emerald-400" />
-              )}
-              <div>
-                <p className="text-sm font-medium">{isPrivate ? 'Private Room' : 'Public Room'}</p>
-                <p className="text-xs text-gray-400">
-                  {isPrivate ? 'Joinable via 6-digit invitation code only' : 'Visible in room discovery'}
-                </p>
-              </div>
-            </div>
             <button
               type="button"
-              onClick={() => setIsPrivate(!isPrivate)}
-              className={`w-12 h-6 flex items-center rounded-full p-1 transition duration-300 ${
-                isPrivate ? 'bg-purple-600 justify-end' : 'bg-[#232b3d] justify-start'
-              }`}
+              onClick={resetAndClose}
+              className="absolute top-5 right-5 p-1.5 rounded-full text-[#C4B8D4] hover:text-[#F8F4FC] hover:bg-white/10 transition cursor-pointer"
+              aria-label="Close"
             >
-              <div className="bg-white w-4 h-4 rounded-full shadow-md transform" />
+              <X className="w-5 h-5" />
             </button>
-          </div>
 
-          <div className="pt-3">
-            <button
-              type="submit"
-              className="w-full bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white font-semibold py-2.5 rounded-xl shadow-lg shadow-purple-600/30 transition active:scale-[0.98]"
-            >
-              Launch Room
-            </button>
-          </div>
-        </form>
-      </div>
-    </div>
+            <div className="flex items-center gap-2.5 mb-5">
+              <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#F09ACB]/25 to-[#8B5CF6]/25 border border-[#F09ACB]/35 flex items-center justify-center">
+                <Sparkles className="w-4 h-4 text-[#F09ACB]" />
+              </div>
+              <h2 className="text-xl font-bold text-[#F8F4FC] tracking-tight">Create a Music Room</h2>
+            </div>
+
+            {formError && (
+              <div
+                role="alert"
+                className="mb-4 rounded-2xl bg-red-500/10 border border-red-500/30 px-4 py-3 text-xs text-red-200 flex items-start gap-2.5"
+              >
+                <AlertCircle className="w-4 h-4 text-red-400 shrink-0 mt-0.5" />
+                <p>{formError}</p>
+              </div>
+            )}
+
+            <form onSubmit={handleSubmit} noValidate className="space-y-4">
+              {!user && (
+                <div
+                  role="status"
+                  className="rounded-2xl bg-amber-500/10 border border-amber-500/30 px-4 py-3 text-xs text-amber-200"
+                >
+                  Please sign in to create a public listening room.
+                </div>
+              )}
+              <div>
+                <label className="block text-[11px] font-semibold text-gray-400 uppercase tracking-wider mb-1.5">
+                  Room Name *
+                </label>
+                <input
+                  type="text"
+                  required
+                  maxLength={100}
+                  placeholder="e.g. Midnight Lo-Fi Sanctuary"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  disabled={isSubmitting}
+                  className="w-full bg-white/[0.06] border border-white/14 focus:border-[#F09ACB]/65 focus:bg-white/[0.09] rounded-2xl px-4 py-2.5 text-sm outline-none text-[#F8F4FC] transition placeholder-[#968AA8] disabled:opacity-60"
+                />
+              </div>
+
+              <div>
+                <label className="block text-[11px] font-semibold text-gray-400 uppercase tracking-wider mb-1.5">
+                  Description
+                </label>
+                <input
+                  type="text"
+                  maxLength={500}
+                  placeholder="What is the mood of this room?"
+                  value={description}
+                  onChange={(e) => setDescription(e.target.value)}
+                  disabled={isSubmitting}
+                  className="w-full bg-white/[0.06] border border-white/14 focus:border-[#F09ACB]/65 focus:bg-white/[0.09] rounded-2xl px-4 py-2.5 text-sm outline-none text-[#F8F4FC] transition placeholder-[#968AA8] disabled:opacity-60"
+                />
+              </div>
+
+              <div>
+                <label className="block text-[11px] font-semibold text-gray-400 uppercase tracking-wider mb-2">
+                  Select Room Mood
+                </label>
+                <div className="grid grid-cols-5 gap-2">
+                  {ALL_MOODS.map((m) => (
+                    <motion.button
+                      key={m.id}
+                      type="button"
+                      whileHover={{ scale: 1.05 }}
+                      whileTap={{ scale: 0.95 }}
+                      onClick={() => setMood(m.id)}
+                      disabled={isSubmitting}
+                      className={`flex flex-col items-center justify-center p-2.5 rounded-2xl border text-xs font-medium transition cursor-pointer ${
+                        mood === m.id
+                          ? `bg-gradient-to-br ${m.bgGradient} border-[#F8F4FC]/75 text-[#F8F4FC] shadow-lg`
+                          : 'bg-white/[0.05] border-white/12 text-[#C4B8D4] hover:border-white/25'
+                      }`}
+                    >
+                      <span className="text-xl mb-1">{m.emoji}</span>
+                      <span className="truncate w-full text-center text-[11px]">{m.label}</span>
+                    </motion.button>
+                  ))}
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-[11px] font-semibold text-gray-400 uppercase tracking-wider mb-1.5">
+                  Genre / Sound Tag
+                </label>
+                <select
+                  value={genre}
+                  onChange={(e) => setGenre(e.target.value)}
+                  disabled={isSubmitting}
+                  className="w-full bg-[#17112F] border border-white/14 focus:border-[#B69AFF]/65 rounded-2xl px-4 py-2.5 text-sm outline-none text-[#F8F4FC] transition cursor-pointer"
+                >
+                  {ROOM_GENRES.map((g) => (
+                    <option key={g} value={g}>
+                      {g}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              {/* V1 Public Room Visibility Notice */}
+              <div className="pt-2 border-t border-white/10 flex items-center justify-between">
+                <div className="flex items-center gap-2.5">
+                  <Globe className="w-4 h-4 text-[#B69AFF]" />
+                  <div>
+                    <p className="text-sm font-semibold text-[#F8F4FC]">Public Room</p>
+                    <p className="text-[11px] text-[#C4B8D4]">
+                      Visible in public room discovery (V1 supports public rooms only)
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <div className="pt-3">
+                <LiquidButton
+                  type="submit"
+                  variant="primary"
+                  size="lg"
+                  className="w-full"
+                  disabled={isSubmitting}
+                >
+                  {isSubmitting ? (
+                    <>
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                      <span>Creating Room...</span>
+                    </>
+                  ) : (
+                    <span>Launch Room Session</span>
+                  )}
+                </LiquidButton>
+              </div>
+            </form>
+          </motion.div>
+        </div>
+      )}
+    </AnimatePresence>
   );
 };
-

@@ -1,0 +1,67 @@
+import React from 'react';
+import { Navigate, Outlet, useLocation } from 'react-router-dom';
+import { Radio } from 'lucide-react';
+import { useAuthStore } from '../../stores/useAuthStore';
+
+const AuthLoadingGate: React.FC = () => (
+  <div className="min-h-[60vh] flex flex-col items-center justify-center px-4">
+    <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-purple-600 via-indigo-600 to-pink-500 flex items-center justify-center shadow-[0_0_25px_rgba(139,92,246,0.5)] border border-white/20 animate-pulse">
+      <Radio className="w-6 h-6 text-white" />
+    </div>
+    <p className="text-xs text-gray-400 mt-4 tracking-wide">Restoring session...</p>
+  </div>
+);
+
+interface LocationState {
+  from?: {
+    pathname?: string;
+  };
+}
+
+/**
+ * Protects authenticated routes (Room, Profile, etc.) by redirecting unauthenticated visitors to Login.
+ */
+export const ProtectedRoute: React.FC = () => {
+  const location = useLocation();
+  const user = useAuthStore((state) => state.user);
+  const isLoading = useAuthStore((state) => state.isLoading);
+  const isInitialized = useAuthStore((state) => state.isInitialized);
+
+  if (!isInitialized || isLoading) {
+    return <AuthLoadingGate />;
+  }
+
+  if (!user) {
+    return <Navigate to="/login" state={{ from: location }} replace />;
+  }
+
+  return <Outlet />;
+};
+
+/**
+ * Redirects authenticated users away from Login and Register back to the dashboard or original destination.
+ */
+export const GuestOnlyRoute: React.FC = () => {
+  const location = useLocation();
+  const user = useAuthStore((state) => state.user);
+  const isLoading = useAuthStore((state) => state.isLoading);
+  const isInitialized = useAuthStore((state) => state.isInitialized);
+
+  if (!isInitialized || isLoading) {
+    return <AuthLoadingGate />;
+  }
+
+  if (user) {
+    const state = location.state as LocationState | null;
+    const destination =
+      state?.from?.pathname &&
+      state.from.pathname !== '/login' &&
+      state.from.pathname !== '/register'
+        ? state.from.pathname
+        : '/';
+    return <Navigate to={destination} replace />;
+  }
+
+  return <Outlet />;
+};
+

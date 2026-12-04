@@ -8,4 +8,8 @@ export default defineConfig({
     react(),
     tailwindcss(),
   ],
+  server: {
+    host: true, // Exposes the server to local network (Wi-Fi) for multi-device testing
+    port: 5173,
+  },
 });

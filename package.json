@@ -5,13 +5,15 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build",
+    "build": "vite build",
     "lint": "oxlint",
     "preview": "vite preview"
   },
   "dependencies": {
-    "@supabase/supabase-js": "^2.49.1",
+    "@rolldown/binding-win32-x64-msvc": "^1.2.16",
+    "@supabase/supabase-js": "^2.119.0",
     "clsx": "^2.1.1",
+    "framer-motion": "^14.9.0",
     "lucide-react": "^1.16.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",

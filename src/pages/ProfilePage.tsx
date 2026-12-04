@@ -1,146 +1,199 @@
 import React, { useState } from 'react';
-import { User, Sparkles, Radio, ThumbsUp, LogOut, Check } from 'lucide-react';
+import { Navigate, useNavigate } from 'react-router-dom';
+import { motion } from 'framer-motion';
+import { Sparkles, Radio, ThumbsUp, LogOut, Check, Edit3, AlertCircle } from 'lucide-react';
 import { useAuthStore } from '../stores/useAuthStore';
+import { GlassCard } from '../components/ui/GlassCard';
+import { LiquidButton } from '../components/ui/LiquidButton';
+import { MOOD_CONFIGS } from '../features/mood/moodConfigs';
 
 export const ProfilePage: React.FC = () => {
-  const { user, setUser, logout } = useAuthStore();
+  const navigate = useNavigate();
+  const { user, updateProfile, logout } = useAuthStore();
   const [isEditingBio, setIsEditingBio] = useState(false);
-  const [bioText, setBioText] = useState(user?.bio || 'Exploring soundscapes and code flow.');
+  const [bioText, setBioText] = useState(user?.bio || '');
   const [savedSuccess, setSavedSuccess] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
+  const [isSavingBio, setIsSavingBio] = useState(false);
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
 
   if (!user) {
-    return (
-      <div className="max-w-md mx-auto px-4 py-16 text-center space-y-4">
-        <h2 className="text-xl font-bold text-white">Not Signed In</h2>
-        <p className="text-xs text-gray-400">Sign in to customize your profile and track listening activity.</p>
-        <button
-          onClick={() => {
-            setUser({
-              id: 'usr_demo_42',
-              username: 'vibe_cadet',
-              display_name: 'Alex (CSE Student)',
-              avatar_url: 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=200&q=80',
-              bio: 'Exploring soundscapes and code flow.',
-              created_at: new Date().toISOString(),
-            });
-          }}
-          className="bg-purple-600 hover:bg-purple-500 text-white text-xs font-semibold px-4 py-2 rounded-xl transition"
-        >
-          Sign in with Demo Account
-        </button>
-      </div>
-    );
+    return <Navigate to="/login" replace />;
   }
 
-  const handleSaveBio = () => {
-    setUser({ ...user, bio: bioText });
+  const moodConfig = MOOD_CONFIGS[user.favorite_mood || 'chill'] || MOOD_CONFIGS.chill;
+
+  const handleSaveBio = async () => {
+    setSaveError(null);
+    setIsSavingBio(true);
+    const { error } = await updateProfile({ bio: bioText.trim() });
+    setIsSavingBio(false);
+
+    if (error) {
+      setSaveError(error);
+      return;
+    }
+
     setIsEditingBio(false);
     setSavedSuccess(true);
     setTimeout(() => setSavedSuccess(false), 2500);
   };
 
+  const handleLogout = async () => {
+    setIsLoggingOut(true);
+    await logout();
+    navigate('/login', { replace: true });
+  };
+
   return (
-    <div className="max-w-4xl mx-auto px-4 lg:px-8 py-8 space-y-8">
+    <div className="max-w-4xl mx-auto px-4 sm:px-8 py-8 space-y-8">
       {/* Profile Card Header */}
-      <div className="bg-[#11141c] border border-[#232b3d] rounded-3xl p-6 sm:p-8 flex flex-col sm:flex-row items-center gap-6 relative overflow-hidden">
+      <div className="rounded-[28px] liquid-glass-panel p-7 sm:p-10 flex flex-col sm:flex-row items-center gap-7 relative overflow-hidden">
+        <span className="absolute inset-x-0 top-0 h-[1px] bg-gradient-to-r from-transparent via-[#F09ACB]/55 to-transparent pointer-events-none" />
+
         <div className="relative">
-          <img
-            src={user.avatar_url}
-            alt={user.display_name}
-            className="w-24 h-24 rounded-2xl object-cover border-2 border-purple-500/50 shadow-xl"
-          />
-          <div className="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-emerald-500 border-2 border-[#11141c]" />
+          <motion.div
+            whileHover={{ scale: 1.05, rotate: 3 }}
+            className="w-24 h-24 sm:w-28 sm:h-28 rounded-3xl overflow-hidden border-2 border-[#F09ACB]/45 p-1 shadow-2xl"
+          >
+            {user.avatar_url ? (
+              <img
+                src={user.avatar_url}
+                alt={user.display_name}
+                className="w-full h-full object-cover rounded-2xl"
+              />
+            ) : (
+              <div className="w-full h-full bg-gradient-to-br from-[#F09ACB] via-[#D85CBA] to-[#8B5CF6] rounded-2xl flex items-center justify-center text-[#17112F] text-3xl font-extrabold">
+                {user.display_name.charAt(0).toUpperCase()}
+              </div>
+            )}
+          </motion.div>
+          <div className="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-[#F09ACB] border-2 border-[#17112F] shadow-md" />
         </div>
 
-        <div className="flex-1 text-center sm:text-left space-y-1">
-          <div className="flex flex-col sm:flex-row sm:items-center gap-2">
-            <h1 className="text-2xl font-bold text-white">{user.display_name}</h1>
-            <span className="text-xs text-purple-400 font-mono">@{user.username}</span>
+        <div className="flex-1 text-center sm:text-left space-y-1.5">
+          <div className="flex flex-col sm:flex-row sm:items-center gap-2.5">
+            <h1 className="text-2xl sm:text-3xl font-bold text-[#F8F4FC] tracking-tight">
+              {user.display_name}
+            </h1>
+            <span className="text-xs text-[#F09ACB] font-mono bg-white/[0.08] border border-white/15 px-3 py-0.5 rounded-full inline-block self-center sm:self-auto">
+              @{user.username}
+            </span>
           </div>
 
           {isEditingBio ? (
-            <div className="mt-2 space-y-2">
+            <div className="mt-3 space-y-2">
               <textarea
                 value={bioText}
                 onChange={(e) => setBioText(e.target.value)}
-                className="w-full bg-[#161b26] border border-[#232b3d] focus:border-purple-500 rounded-xl p-2.5 text-xs text-white outline-none"
+                disabled={isSavingBio}
+                maxLength={500}
+                className="w-full bg-white/[0.04] border border-white/10 focus:border-purple-400 rounded-2xl p-3 text-xs text-white outline-none shadow-inner disabled:opacity-60"
                 rows={2}
               />
+              {saveError && (
+                <p className="text-xs text-red-300 flex items-center gap-1.5">
+                  <AlertCircle className="w-3.5 h-3.5 text-red-400" />
+                  <span>{saveError}</span>
+                </p>
+              )}
               <div className="flex gap-2">
-                <button
+                <LiquidButton
+                  variant="primary"
+                  size="sm"
                   onClick={handleSaveBio}
-                  className="bg-purple-600 hover:bg-purple-500 text-white text-xs font-semibold px-3 py-1 rounded-lg transition"
+                  disabled={isSavingBio}
                 >
-                  Save Bio
-                </button>
-                <button
-                  onClick={() => setIsEditingBio(false)}
-                  className="bg-[#161b26] text-gray-400 text-xs px-3 py-1 rounded-lg"
+                  {isSavingBio ? 'Saving...' : 'Save Bio'}
+                </LiquidButton>
+                <LiquidButton
+                  variant="glass"
+                  size="sm"
+                  onClick={() => {
+                    setIsEditingBio(false);
+                    setSaveError(null);
+                    setBioText(user.bio || '');
+                  }}
+                  disabled={isSavingBio}
                 >
                   Cancel
-                </button>
+                </LiquidButton>
               </div>
             </div>
           ) : (
-            <p
-              onClick={() => setIsEditingBio(true)}
-              className="text-xs text-gray-400 cursor-pointer hover:text-gray-300 transition"
+            <div
+              onClick={() => {
+                setBioText(user.bio || '');
+                setSaveError(null);
+                setIsEditingBio(true);
+              }}
+              className="text-xs text-gray-300 cursor-pointer hover:text-white transition flex items-center justify-center sm:justify-start gap-1.5 group pt-1"
               title="Click to edit bio"
             >
-              {user.bio || 'Add a bio...'}
-            </p>
+              <span>{user.bio || 'Add a bio...'}</span>
+              <Edit3 className="w-3 h-3 text-gray-500 group-hover:text-purple-300 transition" />
+            </div>
           )}
 
           {savedSuccess && (
-            <p className="text-xs text-emerald-400 flex items-center gap-1 mt-1">
+            <p className="text-xs text-emerald-400 flex items-center justify-center sm:justify-start gap-1 mt-1 font-medium">
               <Check className="w-3.5 h-3.5" />
               <span>Bio updated successfully!</span>
             </p>
           )}
         </div>
 
-        <button
-          onClick={logout}
-          className="flex items-center gap-1.5 text-xs text-red-400 hover:text-red-300 bg-red-950/30 border border-red-900/40 px-3 py-2 rounded-xl transition"
+        <LiquidButton
+          variant="danger"
+          size="sm"
+          onClick={handleLogout}
+          disabled={isLoggingOut}
         >
           <LogOut className="w-3.5 h-3.5" />
-          <span>Sign Out</span>
-        </button>
+          <span>{isLoggingOut ? 'Signing Out...' : 'Sign Out'}</span>
+        </LiquidButton>
       </div>
 
-      {/* Member Statistics */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="bg-[#11141c] border border-[#232b3d] p-5 rounded-2xl flex items-center gap-4">
-          <div className="w-12 h-12 rounded-xl bg-purple-950/60 border border-purple-800/40 flex items-center justify-center text-purple-400">
-            <Radio className="w-6 h-6" />
+      {/* Member Summary Cards */}
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
+        <GlassCard maxTilt={6} glowColor="rgba(182, 154, 255, 0.25)" className="p-6">
+          <div className="flex items-center gap-4">
+            <div className="w-12 h-12 rounded-2xl bg-[#8B5CF6]/20 border border-[#B69AFF]/35 flex items-center justify-center text-[#B69AFF] shadow-md">
+              <Radio className="w-6 h-6" />
+            </div>
+            <div>
+              <p className="text-xs text-[#C4B8D4]">Account Status</p>
+              <p className="text-xl font-bold text-[#F8F4FC] tracking-tight mt-0.5">Active Member</p>
+            </div>
           </div>
-          <div>
-            <p className="text-xs text-gray-400">Rooms Tuned Into</p>
-            <p className="text-2xl font-bold text-white">18</p>
-          </div>
-        </div>
+        </GlassCard>
 
-        <div className="bg-[#11141c] border border-[#232b3d] p-5 rounded-2xl flex items-center gap-4">
-          <div className="w-12 h-12 rounded-xl bg-blue-950/60 border border-blue-800/40 flex items-center justify-center text-blue-400">
-            <ThumbsUp className="w-6 h-6" />
+        <GlassCard maxTilt={6} glowColor="rgba(240, 154, 203, 0.25)" className="p-6">
+          <div className="flex items-center gap-4">
+            <div className="w-12 h-12 rounded-2xl bg-[#F09ACB]/20 border border-[#F09ACB]/35 flex items-center justify-center text-[#F09ACB] shadow-md">
+              <ThumbsUp className="w-6 h-6" />
+            </div>
+            <div>
+              <p className="text-xs text-[#C4B8D4]">Room Access</p>
+              <p className="text-xl font-bold text-[#F8F4FC] tracking-tight mt-0.5">Public Rooms</p>
+            </div>
           </div>
-          <div>
-            <p className="text-xs text-gray-400">Democratic Votes Cast</p>
-            <p className="text-2xl font-bold text-white">47</p>
-          </div>
-        </div>
+        </GlassCard>
 
-        <div className="bg-[#11141c] border border-[#232b3d] p-5 rounded-2xl flex items-center gap-4">
-          <div className="w-12 h-12 rounded-xl bg-emerald-950/60 border border-emerald-800/40 flex items-center justify-center text-emerald-400">
-            <Sparkles className="w-6 h-6" />
+        <GlassCard maxTilt={6} glowColor="rgba(132, 155, 255, 0.25)" className="p-6">
+          <div className="flex items-center gap-4">
+            <div className="w-12 h-12 rounded-2xl bg-[#849BFF]/20 border border-[#849BFF]/35 flex items-center justify-center text-[#849BFF] shadow-md">
+              <Sparkles className="w-6 h-6" />
+            </div>
+            <div>
+              <p className="text-xs text-[#C4B8D4]">Favorite Frequency</p>
+              <p className="text-xl font-bold text-[#F8F4FC] tracking-tight mt-0.5">
+                {moodConfig.label} {moodConfig.emoji}
+              </p>
+            </div>
           </div>
-          <div>
-            <p className="text-xs text-gray-400">Favorite Mood</p>
-            <p className="text-2xl font-bold text-white">Chill 🌙</p>
-          </div>
-        </div>
+        </GlassCard>
       </div>
     </div>
   );
 };
-
