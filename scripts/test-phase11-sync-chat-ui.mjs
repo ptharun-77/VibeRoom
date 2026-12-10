@@ -287,23 +287,27 @@ async function runPhase11Tests() {
     // =========================================================================
     // 3. UI, RESPONSIVE & ACCESSIBILITY STRUCTURE CHECKS
     // =========================================================================
-    console.log('--- UI TEST 1-5: Liquid-glass palette, reduced-motion, pill nav & mobile layout ---');
+    console.log('--- UI TEST 1-5: Charcoal palette, reduced-motion, mobile bottom nav & room layout ---');
     const cssText = fs.readFileSync(path.resolve(process.cwd(), 'src/index.css'), 'utf8');
-    assert.match(cssText, /--bg-burgundy:\s*#210F23/i);
-    assert.match(cssText, /--bg-midnight:\s*#17112F/i);
-    assert.match(cssText, /--bg-navy:\s*#100F22/i);
+    assert.match(cssText, /--bg-charcoal:\s*#121217/i);
+    assert.match(cssText, /--accent-emerald:\s*#1DB954/i);
     assert.match(cssText, /@media\s*\(prefers-reduced-motion:\s*reduce\)/i);
 
     const appText = fs.readFileSync(path.resolve(process.cwd(), 'src/App.tsx'), 'utf8');
     assert.match(appText, /<MotionConfig\s+reducedMotion="user">/);
 
-    const navbarText = fs.readFileSync(
-      path.resolve(process.cwd(), 'src/components/layout/Navbar.tsx'),
+    const sidebarText = fs.readFileSync(
+      path.resolve(process.cwd(), 'src/components/layout/Sidebar.tsx'),
       'utf8'
     );
-    assert.match(navbarText, /aria-label="Primary navigation"/);
-    assert.match(navbarText, /aria-label="Mobile navigation"/);
-    assert.match(navbarText, /md:hidden/);
+    assert.match(sidebarText, /hidden lg:flex/);
+
+    const bottomNavText = fs.readFileSync(
+      path.resolve(process.cwd(), 'src/components/layout/MobileBottomNav.tsx'),
+      'utf8'
+    );
+    assert.match(bottomNavText, /aria-label="Mobile bottom navigation"/);
+    assert.match(bottomNavText, /md:hidden/);
 
     const roomPageText = fs.readFileSync(
       path.resolve(process.cwd(), 'src/pages/RoomPage.tsx'),

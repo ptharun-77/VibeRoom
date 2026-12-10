@@ -29,7 +29,7 @@ export const AudioWaveformVisualizer: React.FC<AudioWaveformVisualizerProps> = (
   canSeek = true,
   barCount = 40,
   height = 48,
-  activeColor = 'from-[#F09ACB] via-[#D85CBA] to-[#B69AFF]',
+  activeColor = 'from-[#1DB954] to-[#10B981]',
 }) => {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const [hoverTime, setHoverTime] = useState<number | null>(null);
@@ -62,7 +62,7 @@ export const AudioWaveformVisualizer: React.FC<AudioWaveformVisualizerProps> = (
       {/* Hover Timestamp Tooltip */}
       {canSeek && hoverTime !== null && (
         <div
-          className="absolute -top-7 -translate-x-1/2 px-2 py-0.5 rounded-md bg-[#17112F] border border-[#B69AFF]/40 text-[10px] text-[#F8F4FC] font-mono shadow-lg pointer-events-none z-20"
+          className="absolute -top-7 -translate-x-1/2 px-2 py-0.5 rounded-md bg-[#121217] border border-[#1DB954]/45 text-[10px] text-[#F5F5F7] font-mono shadow-lg pointer-events-none z-20"
           style={{ left: `${hoverX}px` }}
         >
           {formatTime(hoverTime)}
@@ -109,7 +109,7 @@ export const AudioWaveformVisualizer: React.FC<AudioWaveformVisualizerProps> = (
               <div
                 className={`w-full h-full rounded-full transition-all duration-200 ${
                   isPassed
-                    ? `bg-gradient-to-t ${activeColor} shadow-[0_0_10px_rgba(240,154,203,0.55)]`
+                    ? `bg-gradient-to-t ${activeColor}`
                     : 'bg-white/12 group-hover:bg-white/22'
                 }`}
               />

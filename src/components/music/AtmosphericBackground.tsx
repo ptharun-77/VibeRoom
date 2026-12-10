@@ -1,81 +1,52 @@
 import React from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
 import type { MoodType } from '../../types';
 
 interface AtmosphericBackgroundProps {
   mood?: MoodType;
 }
 
-const MOOD_GRADIENTS: Record<MoodType, { topLeft: string; rightPanel: string; centerGlow: string }> = {
+const MOOD_GLOWS: Record<MoodType, { top: string; side: string }> = {
   chill: {
-    topLeft: 'rgba(145, 55, 105, 0.42)',
-    rightPanel: 'rgba(111, 75, 160, 0.34)',
-    centerGlow: 'rgba(240, 154, 203, 0.14)',
+    top: 'rgba(139, 92, 246, 0.13)',
+    side: 'rgba(29, 185, 84, 0.08)',
   },
   focus: {
-    topLeft: 'rgba(132, 155, 255, 0.28)',
-    rightPanel: 'rgba(111, 75, 160, 0.34)',
-    centerGlow: 'rgba(182, 154, 255, 0.16)',
+    top: 'rgba(59, 130, 246, 0.12)',
+    side: 'rgba(139, 92, 246, 0.09)',
   },
   happy: {
-    topLeft: 'rgba(216, 92, 186, 0.34)',
-    rightPanel: 'rgba(240, 154, 203, 0.22)',
-    centerGlow: 'rgba(182, 154, 255, 0.15)',
+    top: 'rgba(29, 185, 84, 0.13)',
+    side: 'rgba(245, 158, 11, 0.08)',
   },
   energetic: {
-    topLeft: 'rgba(216, 92, 186, 0.40)',
-    rightPanel: 'rgba(139, 92, 246, 0.34)',
-    centerGlow: 'rgba(240, 154, 203, 0.18)',
+    top: 'rgba(217, 70, 239, 0.11)',
+    side: 'rgba(29, 185, 84, 0.09)',
   },
   relaxed: {
-    topLeft: 'rgba(111, 75, 160, 0.34)',
-    rightPanel: 'rgba(132, 155, 255, 0.24)',
-    centerGlow: 'rgba(182, 154, 255, 0.14)',
+    top: 'rgba(16, 185, 129, 0.13)',
+    side: 'rgba(139, 92, 246, 0.08)',
   },
 };
 
-export const AtmosphericBackground: React.FC<AtmosphericBackgroundProps> = ({ mood = 'chill' }) => {
-  const current = MOOD_GRADIENTS[mood] || MOOD_GRADIENTS.chill;
+export const AtmosphericBackground: React.FC<AtmosphericBackgroundProps> = ({
+  mood = 'chill',
+}) => {
+  const palette = MOOD_GLOWS[mood] || MOOD_GLOWS.chill;
 
   return (
-    <div className="fixed inset-0 pointer-events-none -z-10 overflow-hidden select-none">
-      {/* Base Diagonal Burgundy -> Midnight Purple -> Deep Navy */}
+    <div
+      aria-hidden="true"
+      className="fixed inset-0 pointer-events-none -z-10 overflow-hidden select-none bg-[#0A0A0D]"
+    >
+      {/* Subtle top Spotify-like ambient wash transitioning smoothly into dark charcoal */}
       <div
-        className="absolute inset-0"
-        style={{
-          background:
-            'radial-gradient(circle at 12% 14%, rgba(145, 55, 105, 0.34) 0%, transparent 48%), radial-gradient(circle at 86% 24%, rgba(111, 75, 160, 0.28) 0%, transparent 52%), linear-gradient(135deg, #210F23 0%, #17112F 54%, #100F22 100%)',
-        }}
+        className="absolute -top-32 left-1/2 -translate-x-1/2 w-[900px] max-w-[140vw] h-[420px] rounded-full blur-[120px] transition-colors duration-700"
+        style={{ background: palette.top }}
       />
-
-      <AnimatePresence mode="wait">
-        <motion.div
-          key={mood}
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 1.2, ease: 'easeInOut' }}
-          className="absolute inset-0"
-        >
-          {/* Top-Left Deep Burgundy / Rose Bloom */}
-          <div
-            className="absolute -top-36 -left-24 w-[760px] h-[560px] rounded-full blur-[150px] transition-all duration-1000"
-            style={{ background: current.topLeft }}
-          />
-
-          {/* Right Midnight Violet Glow behind Now Playing Panel */}
-          <div
-            className="absolute top-12 -right-28 w-[680px] h-[620px] rounded-full blur-[160px] transition-all duration-1000"
-            style={{ background: current.rightPanel }}
-          />
-
-          {/* Soft Center Pink-Lavender Diffusion */}
-          <div
-            className="absolute top-1/3 left-1/3 w-[520px] h-[420px] rounded-full blur-[160px] transition-all duration-1000"
-            style={{ background: current.centerGlow }}
-          />
-        </motion.div>
-      </AnimatePresence>
+      <div
+        className="hidden sm:block absolute top-1/3 -right-40 w-[560px] h-[440px] rounded-full blur-[140px] transition-colors duration-700"
+        style={{ background: palette.side }}
+      />
     </div>
   );
 };

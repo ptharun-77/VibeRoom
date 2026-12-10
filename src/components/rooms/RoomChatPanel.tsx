@@ -124,14 +124,14 @@ export const RoomChatPanel: React.FC<RoomChatPanelProps> = ({
   }
 
   return (
-    <div className="flex-1 flex flex-col p-4 sm:p-5 overflow-hidden">
+    <div className="flex-1 flex flex-col p-3.5 sm:p-5 overflow-hidden">
       {/* Header status & refresh */}
-      <div className="flex items-center justify-between gap-2 pb-3 mb-2 border-b border-white/10">
-        <div className="flex items-center gap-2 text-[11px] text-[#C4B8D4]">
+      <div className="flex items-center justify-between gap-2 pb-2.5 mb-2 border-b border-white/[0.08]">
+        <div className="flex items-center gap-2 text-[11px] text-[#B4B4C4]">
           <span
             className={`w-2 h-2 rounded-full ${
               realtimeStatus === 'subscribed'
-                ? 'bg-[#B69AFF]'
+                ? 'bg-[#1DB954]'
                 : realtimeStatus === 'error'
                 ? 'bg-rose-400'
                 : 'bg-amber-400 animate-pulse'
@@ -268,11 +268,11 @@ export const RoomChatPanel: React.FC<RoomChatPanelProps> = ({
                             setDeletingId(null)
                           );
                         }}
-                        className="opacity-0 group-hover:opacity-100 focus:opacity-100 p-1 text-zinc-500 hover:text-red-400 transition cursor-pointer mt-1"
+                        className="opacity-75 md:opacity-0 md:group-hover:opacity-100 focus-visible:opacity-100 min-w-[32px] min-h-[32px] flex items-center justify-center rounded-lg text-[#7C7C8E] hover:text-rose-400 transition cursor-pointer mt-0.5"
                         title="Delete message"
                         aria-label="Delete message"
                       >
-                        <Trash2 className="w-3 h-3" />
+                        <Trash2 className="w-3.5 h-3.5" />
                       </button>
                     )}
 
@@ -281,10 +281,10 @@ export const RoomChatPanel: React.FC<RoomChatPanelProps> = ({
                         isFailed
                           ? 'bg-rose-950/60 border border-rose-500/45 text-rose-100 text-xs'
                           : isEmojiBubble
-                          ? 'bg-white/[0.08] border border-white/12 text-2xl py-1.5 px-3'
+                          ? 'bg-white/[0.06] border border-white/10 text-2xl py-1.5 px-3'
                           : isOwn
-                          ? 'bg-gradient-to-br from-[#D85CBA]/35 to-[#8B5CF6]/35 border border-[#F09ACB]/40 text-[#F8F4FC] text-xs'
-                          : 'bg-white/[0.07] border border-white/12 text-[#F8F4FC] text-xs'
+                          ? 'bg-[#1DB954]/18 border border-[#1DB954]/35 text-[#F5F5F7] text-xs'
+                          : 'bg-[#181822] border border-white/[0.08] text-[#F5F5F7] text-xs'
                       }`}
                     >
                       {msg.content}
@@ -300,11 +300,11 @@ export const RoomChatPanel: React.FC<RoomChatPanelProps> = ({
                             setDeletingId(null)
                           );
                         }}
-                        className="opacity-0 group-hover:opacity-100 focus:opacity-100 p-1 text-zinc-500 hover:text-red-400 transition cursor-pointer mt-1"
+                        className="opacity-75 md:opacity-0 md:group-hover:opacity-100 focus-visible:opacity-100 min-w-[32px] min-h-[32px] flex items-center justify-center rounded-lg text-[#7C7C8E] hover:text-rose-400 transition cursor-pointer mt-0.5"
                         title="Delete message"
                         aria-label="Delete message"
                       >
-                        <Trash2 className="w-3 h-3" />
+                        <Trash2 className="w-3.5 h-3.5" />
                       </button>
                     )}
                   </div>
@@ -389,10 +389,10 @@ export const RoomChatPanel: React.FC<RoomChatPanelProps> = ({
         <button
           type="button"
           onClick={() => setIsEmojiPickerOpen((prev) => !prev)}
-          className={`p-2.5 rounded-full border transition cursor-pointer shrink-0 ${
+          className={`w-10 h-10 flex items-center justify-center rounded-full border transition cursor-pointer shrink-0 ${
             isEmojiPickerOpen
-              ? 'bg-[#F09ACB]/20 border-[#F09ACB]/50 text-[#F09ACB]'
-              : 'bg-white/[0.07] border-white/12 text-[#C4B8D4] hover:text-[#F8F4FC] hover:border-white/25'
+              ? 'bg-[#1DB954]/20 border-[#1DB954]/50 text-[#1DB954]'
+              : 'bg-[#0A0A0D] border-white/12 text-[#B4B4C4] hover:text-[#F5F5F7] hover:border-white/25'
           }`}
           title="Open emoji picker"
           aria-label="Toggle emoji picker"
@@ -406,7 +406,7 @@ export const RoomChatPanel: React.FC<RoomChatPanelProps> = ({
           placeholder="Message the listening room..."
           value={messageInput}
           onChange={(e) => setMessageInput(e.target.value)}
-          className="flex-1 min-w-0 bg-white/[0.06] border border-white/14 focus:border-[#F09ACB]/65 focus:bg-white/[0.09] rounded-full px-4 py-2.5 text-xs text-[#F8F4FC] outline-none transition placeholder-[#968AA8]"
+          className="flex-1 min-w-0 min-h-[42px] bg-[#0A0A0D] border border-white/12 focus:border-[#1DB954] rounded-full px-4 py-2 text-sm text-[#F5F5F7] outline-none transition placeholder-[#7C7C8E]"
         />
 
         <LiquidButton

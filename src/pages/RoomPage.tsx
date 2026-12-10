@@ -888,18 +888,18 @@ export const RoomPage: React.FC = () => {
   }
 
   return (
-    <div className="pt-3 sm:pt-5 space-y-5 sm:space-y-6">
-      {/* Floating Animated Emojis Canvas */}
-      <div className="fixed bottom-28 right-6 sm:right-8 pointer-events-none z-50 flex flex-col gap-3 items-end">
+    <div className="space-y-4 sm:space-y-5">
+      {/* Floating Animated Emojis Canvas (positioned cleanly above mobile bottom bar & mini-player) */}
+      <div className="fixed bottom-36 md:bottom-24 right-3 sm:right-6 pointer-events-none z-30 flex flex-col gap-2 items-end">
         <AnimatePresence>
           {liveReactions.slice(-6).map((rx) => (
             <motion.div
               key={rx.id}
-              initial={{ opacity: 0, y: 24, scale: 0.6 }}
-              animate={{ opacity: 1, y: 0, scale: 1.15 }}
-              exit={{ opacity: 0, y: -36, scale: 0.85 }}
-              transition={{ duration: 0.45, type: 'spring' }}
-              className="text-3xl sm:text-4xl filter drop-shadow-[0_0_12px_rgba(240,154,203,0.45)]"
+              initial={{ opacity: 0, y: 20, scale: 0.7 }}
+              animate={{ opacity: 1, y: 0, scale: 1.05 }}
+              exit={{ opacity: 0, y: -32, scale: 0.85 }}
+              transition={{ duration: 0.4, type: 'spring' }}
+              className="text-2xl sm:text-3xl filter drop-shadow-[0_4px_10px_rgba(0,0,0,0.65)]"
             >
               {rx.emoji}
             </motion.div>
@@ -907,30 +907,30 @@ export const RoomPage: React.FC = () => {
         </AnimatePresence>
       </div>
 
-      {/* 1. Room Header Bar */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 p-4 sm:p-6 rounded-[26px] liquid-glass-panel relative overflow-hidden">
-        <div className="flex items-start sm:items-center gap-3.5 min-w-0">
-          <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-gradient-to-br from-[#F09ACB]/25 to-[#8B5CF6]/25 border border-[#F09ACB]/35 flex items-center justify-center text-[#F09ACB] shadow-[0_0_18px_rgba(240,154,203,0.22)] shrink-0">
-            <Radio className="w-5 h-5 sm:w-6 sm:h-6" />
+      {/* 1. Mobile-First Room Header Bar */}
+      <div className="vr-surface rounded-2xl p-3.5 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-3.5">
+        <div className="flex items-start sm:items-center gap-3 min-w-0">
+          <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-[#1DB954]/15 border border-[#1DB954]/30 flex items-center justify-center text-[#1DB954] shrink-0">
+            <Radio className="w-5 h-5" />
           </div>
-          <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-2">
-              <h1 className="text-lg sm:text-2xl font-bold text-[#F8F4FC] tracking-tight truncate max-w-full">
+          <div className="min-w-0 flex-1">
+            <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+              <h1 className="font-display text-base sm:text-xl font-bold text-[#F5F5F7] tracking-tight truncate max-w-full">
                 {activeRoom?.name}
               </h1>
               {activeRoom?.is_private && (
-                <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#F09ACB]/18 border border-[#F09ACB]/45 text-[#F8F4FC]">
-                  <Lock className="w-3 h-3 text-[#F09ACB]" />
+                <span className="inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-violet-500/15 border border-violet-400/40 text-[#C4B5FD]">
+                  <Lock className="w-3 h-3" />
                   <span>Private</span>
                 </span>
               )}
-              <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-0.5 rounded-full liquid-pill text-[#F8F4FC]">
+              <span className="inline-flex items-center gap-1 text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-white/[0.06] border border-white/[0.08] text-[#B4B4C4]">
                 <span>{moodConfig.emoji}</span>
                 <span>{moodConfig.label}</span>
               </span>
               {currentUserRole ? (
                 <span
-                  className={`inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-0.5 rounded-full border ${ROLE_META[currentUserRole].badgeClass}`}
+                  className={`inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-0.5 rounded-full border ${ROLE_META[currentUserRole].badgeClass}`}
                 >
                   {currentUserRole === 'host' && <Crown className="w-3 h-3" />}
                   {currentUserRole === 'dj' && <Disc3 className="w-3 h-3" />}
@@ -938,8 +938,8 @@ export const RoomPage: React.FC = () => {
                   <span>{ROLE_META[currentUserRole].label}</span>
                 </span>
               ) : (
-                <span className="inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-white/[0.06] border border-white/15 text-[#C4B8D4]">
-                  Preview Mode
+                <span className="inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-white/[0.06] border border-white/10 text-[#B4B4C4]">
+                  Preview
                 </span>
               )}
 
@@ -948,7 +948,7 @@ export const RoomPage: React.FC = () => {
                 <span
                   className={`inline-flex items-center gap-1.5 text-[10px] font-mono px-2.5 py-0.5 rounded-full border ${
                     realtimeStatus === 'subscribed'
-                      ? 'bg-[#B69AFF]/15 text-[#F8F4FC] border-[#B69AFF]/40'
+                      ? 'bg-[#1DB954]/12 text-[#1DB954] border-[#1DB954]/30'
                       : realtimeStatus === 'error'
                       ? 'bg-rose-500/15 text-rose-200 border-rose-500/35'
                       : 'bg-amber-500/15 text-amber-200 border-amber-500/35'
@@ -957,7 +957,7 @@ export const RoomPage: React.FC = () => {
                   <span
                     className={`w-1.5 h-1.5 rounded-full ${
                       realtimeStatus === 'subscribed'
-                        ? 'bg-[#F09ACB]'
+                        ? 'bg-[#1DB954]'
                         : realtimeStatus === 'error'
                         ? 'bg-rose-400'
                         : 'bg-amber-400 animate-pulse'
@@ -974,14 +974,14 @@ export const RoomPage: React.FC = () => {
               )}
             </div>
             {activeRoom?.description && (
-              <p className="text-xs text-[#C4B8D4] mt-1 leading-relaxed">
+              <p className="text-xs text-[#B4B4C4] mt-1 leading-relaxed line-clamp-2">
                 {activeRoom.description}
               </p>
             )}
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5 self-start lg:self-center">
+        <div className="flex flex-wrap items-center gap-2 self-start lg:self-center">
           {activeRoom?.is_private && currentUserRole === 'host' && (
             <LiquidButton
               variant="accent"
@@ -1125,10 +1125,8 @@ export const RoomPage: React.FC = () => {
       {/* 2. Main Stage: 3D Turntable Vinyl (Left) & Queue/Chat/Members (Right) */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Left Stage: Player, Now Playing & Sync Controls */}
-        <div className="lg:col-span-7 space-y-5 min-w-0">
-          <div className="relative rounded-[28px] liquid-glass-panel p-4 sm:p-7 flex flex-col items-center text-center overflow-hidden">
-            {/* Top Light Accent */}
-            <span className="absolute inset-x-0 top-0 h-[1px] bg-gradient-to-r from-transparent via-[#F09ACB]/60 to-transparent pointer-events-none" />
+        <div className="lg:col-span-7 space-y-4 min-w-0">
+          <div className="relative rounded-2xl vr-surface p-3.5 sm:p-6 flex flex-col items-center text-center overflow-hidden">
 
             {/* Official YouTube Stage Player or Signature 3D Vinyl Turntable */}
             {currentTrack?.provider === 'youtube' ? (
@@ -1224,13 +1222,12 @@ export const RoomPage: React.FC = () => {
             </div>
 
             {/* Host / DJ Playback Controls */}
-            <div className="mt-6 flex flex-wrap items-center justify-center gap-4">
-              <motion.button
-                whileHover={canControl ? { scale: 1.06 } : undefined}
-                whileTap={canControl ? { scale: 0.94 } : undefined}
+            <div className="mt-5 flex flex-wrap items-center justify-center gap-2.5 sm:gap-3.5">
+              <button
+                type="button"
                 disabled={isSyncingPlayback}
                 onClick={() => void handlePlaybackToggle()}
-                className={`w-14 h-14 rounded-full bg-[#F8F4FC] hover:bg-white text-[#17112F] flex items-center justify-center shadow-[0_10px_28px_rgba(248,244,252,0.28)] cursor-pointer transition disabled:opacity-50 ${
+                className={`w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-[#1DB954] hover:bg-[#1ed760] active:scale-95 text-[#07150C] flex items-center justify-center shadow-lg cursor-pointer transition disabled:opacity-50 ${
                   !canControl ? 'opacity-65' : ''
                 }`}
                 title={
@@ -1246,21 +1243,21 @@ export const RoomPage: React.FC = () => {
                 }
               >
                 {isPlaying ? (
-                  <Pause className="w-6 h-6 fill-current" />
+                  <Pause className="w-5 h-5 sm:w-6 sm:h-6 fill-current" />
                 ) : (
-                  <Play className="w-6 h-6 ml-0.5 fill-current" />
+                  <Play className="w-5 h-5 sm:w-6 sm:h-6 ml-0.5 fill-current" />
                 )}
-              </motion.button>
+              </button>
 
               <LiquidButton
                 variant="glass"
-                size="md"
+                size="sm"
                 disabled={isSyncingPlayback}
                 onClick={() => void handleSkipNext()}
                 className={`font-semibold ${!canControl ? 'opacity-65' : ''}`}
               >
-                <SkipForward className="w-4 h-4 text-[#F09ACB]" />
-                <span>Play Next in Queue</span>
+                <SkipForward className="w-4 h-4 text-[#1DB954]" />
+                <span>Play Next</span>
               </LiquidButton>
 
               {isMember && activeRoom && (
@@ -1277,7 +1274,7 @@ export const RoomPage: React.FC = () => {
                   title="Resync player to live room timestamp"
                 >
                   <RefreshCw
-                    className={`w-3.5 h-3.5 text-[#B69AFF] ${
+                    className={`w-3.5 h-3.5 text-[#C4B5FD] ${
                       isSyncingPlayback ? 'animate-spin' : ''
                     }`}
                   />
@@ -1287,7 +1284,7 @@ export const RoomPage: React.FC = () => {
             </div>
 
             {!canControl && (
-              <div className="mt-3 flex flex-wrap items-center justify-center gap-2 text-[11px] text-zinc-400">
+              <div className="mt-3 flex flex-wrap items-center justify-center gap-2 text-[11px] text-[#7C7C8E]">
                 <Lock className="w-3 h-3 text-amber-300" />
                 <span>
                   {isMember && playbackState?.is_playing
@@ -1300,30 +1297,29 @@ export const RoomPage: React.FC = () => {
             )}
 
             {/* Live Track Reactions Picker */}
-            <div className="mt-7 pt-5 border-t border-white/10 w-full flex flex-col items-center gap-2.5">
-              <span className="text-[11px] uppercase tracking-wider text-[#C4B8D4] font-semibold flex items-center gap-1.5">
-                <Sparkles className="w-3.5 h-3.5 text-[#F09ACB]" />
-                <span>React to currently playing music</span>
+            <div className="mt-6 pt-4 border-t border-white/[0.08] w-full flex flex-col items-center gap-2">
+              <span className="text-[11px] uppercase tracking-wider text-[#B4B4C4] font-semibold flex items-center gap-1.5">
+                <Sparkles className="w-3.5 h-3.5 text-[#1DB954]" />
+                <span>React live</span>
               </span>
-              <div className="flex flex-wrap items-center justify-center gap-2.5">
+              <div className="flex flex-wrap items-center justify-center gap-2">
                 {STAGE_REACTION_EMOJIS.map((emoji) => {
                   const count = reactionCounts[emoji] ?? 0;
                   return (
-                    <motion.button
+                    <button
                       key={emoji}
-                      whileHover={{ scale: 1.12, y: -2 }}
-                      whileTap={{ scale: 0.92 }}
+                      type="button"
                       onClick={() => void handleSendReaction(emoji)}
-                      className="inline-flex items-center gap-1.5 text-xl px-3.5 py-2 rounded-full bg-white/[0.06] hover:bg-[#F09ACB]/18 border border-white/12 hover:border-[#F09ACB]/45 shadow-md transition-colors cursor-pointer select-none"
+                      className="inline-flex items-center gap-1.5 min-h-[38px] text-lg px-3 py-1 rounded-full bg-[#0A0A0D] hover:bg-white/[0.08] active:scale-95 border border-white/[0.1] hover:border-[#1DB954]/45 transition cursor-pointer select-none"
                       title={`React ${emoji} (${count} persisted in room)`}
                     >
                       <span>{emoji}</span>
                       {count > 0 && (
-                        <span className="text-[11px] font-mono font-bold text-[#F09ACB]">
+                        <span className="text-[11px] font-mono font-bold text-[#1DB954]">
                           {count}
                         </span>
                       )}
-                    </motion.button>
+                    </button>
                   );
                 })}
               </div>
@@ -1331,55 +1327,49 @@ export const RoomPage: React.FC = () => {
           </div>
         </div>
 
-        {/* Right Stage: Democratic Queue, Live Chat & Members Tabs */}
-        <div className="lg:col-span-5 flex flex-col rounded-[28px] liquid-glass-panel overflow-hidden min-h-[460px] h-[540px] lg:h-[680px] min-w-0">
-          {/* Tab Selector */}
-          <div className="flex border-b border-white/10 bg-white/[0.03]">
+        {/* Right Stage / Mobile Segmented Section: Democratic Queue, Live Chat & Members Tabs */}
+        <div className="lg:col-span-5 flex flex-col rounded-2xl vr-surface overflow-hidden min-h-[420px] max-h-[68dvh] lg:max-h-none lg:h-[680px] min-w-0">
+          {/* Touch-Friendly Tab Selector */}
+          <div className="flex border-b border-white/[0.08] bg-[#181820]">
             <button
+              type="button"
               onClick={() => setActiveTab('queue')}
-              className={`flex-1 py-4 text-xs font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer relative ${
-                activeTab === 'queue' ? 'text-[#F8F4FC]' : 'text-[#968AA8] hover:text-[#F8F4FC]'
+              className={`flex-1 min-h-[46px] py-3 text-xs font-bold flex items-center justify-center gap-1.5 transition cursor-pointer relative ${
+                activeTab === 'queue' ? 'text-[#F5F5F7]' : 'text-[#7C7C8E] hover:text-[#F5F5F7]'
               }`}
             >
-              <ListMusic className="w-4 h-4 text-[#F09ACB]" />
+              <ListMusic className="w-4 h-4 text-[#1DB954]" />
               <span>Queue ({queue.length})</span>
               {activeTab === 'queue' && (
-                <motion.div
-                  layoutId="activeRoomTab"
-                  className="absolute bottom-0 inset-x-0 h-0.5 bg-gradient-to-r from-[#F09ACB] to-[#B69AFF] shadow-[0_0_10px_rgba(240,154,203,0.75)]"
-                />
+                <span className="absolute bottom-0 inset-x-0 h-0.5 bg-[#1DB954]" />
               )}
             </button>
 
             <button
+              type="button"
               onClick={() => setActiveTab('chat')}
-              className={`flex-1 py-4 text-xs font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer relative ${
-                activeTab === 'chat' ? 'text-[#F8F4FC]' : 'text-[#968AA8] hover:text-[#F8F4FC]'
+              className={`flex-1 min-h-[46px] py-3 text-xs font-bold flex items-center justify-center gap-1.5 transition cursor-pointer relative ${
+                activeTab === 'chat' ? 'text-[#F5F5F7]' : 'text-[#7C7C8E] hover:text-[#F5F5F7]'
               }`}
             >
-              <MessageSquare className="w-4 h-4 text-[#B69AFF]" />
+              <MessageSquare className="w-4 h-4 text-[#C4B5FD]" />
               <span>Chat ({messages.length})</span>
               {activeTab === 'chat' && (
-                <motion.div
-                  layoutId="activeRoomTab"
-                  className="absolute bottom-0 inset-x-0 h-0.5 bg-gradient-to-r from-[#F09ACB] to-[#B69AFF] shadow-[0_0_10px_rgba(240,154,203,0.75)]"
-                />
+                <span className="absolute bottom-0 inset-x-0 h-0.5 bg-[#1DB954]" />
               )}
             </button>
 
             <button
+              type="button"
               onClick={() => setActiveTab('members')}
-              className={`flex-1 py-4 text-xs font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer relative ${
-                activeTab === 'members' ? 'text-[#F8F4FC]' : 'text-[#968AA8] hover:text-[#F8F4FC]'
+              className={`flex-1 min-h-[46px] py-3 text-xs font-bold flex items-center justify-center gap-1.5 transition cursor-pointer relative ${
+                activeTab === 'members' ? 'text-[#F5F5F7]' : 'text-[#7C7C8E] hover:text-[#F5F5F7]'
               }`}
             >
-              <Users className="w-4 h-4 text-[#849BFF]" />
+              <Users className="w-4 h-4 text-[#8B5CF6]" />
               <span>Members ({memberCount})</span>
               {activeTab === 'members' && (
-                <motion.div
-                  layoutId="activeRoomTab"
-                  className="absolute bottom-0 inset-x-0 h-0.5 bg-gradient-to-r from-[#F09ACB] to-[#B69AFF] shadow-[0_0_10px_rgba(240,154,203,0.75)]"
-                />
+                <span className="absolute bottom-0 inset-x-0 h-0.5 bg-[#1DB954]" />
               )}
             </button>
           </div>
@@ -1638,24 +1628,27 @@ export const RoomPage: React.FC = () => {
         </div>
       </div>
 
-      {/* Suggest Song Modal */}
+      {/* Suggest Song Modal (Bottom Sheet on Mobile, Dialog on sm+) */}
       <AnimatePresence>
         {isAddSongModalOpen && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+          <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => setIsAddSongModalOpen(false)}
-              className="fixed inset-0 bg-[#100F22]/80 backdrop-blur-xl"
+              className="fixed inset-0 bg-black/80 backdrop-blur-md"
             />
 
             <motion.div
-              initial={{ scale: 0.9, opacity: 0, y: 20 }}
-              animate={{ scale: 1, opacity: 1, y: 0 }}
-              exit={{ scale: 0.9, opacity: 0, y: 20 }}
-              transition={{ type: 'spring', stiffness: 350, damping: 28 }}
-              className="liquid-glass-panel rounded-[28px] w-full max-w-md p-6 text-[#F8F4FC] relative z-10"
+              initial={{ opacity: 0, y: 24 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: 24 }}
+              transition={{ duration: 0.2, ease: 'easeOut' }}
+              role="dialog"
+              aria-modal="true"
+              aria-label="Suggest Song to Queue"
+              className="w-full max-w-md max-h-[90dvh] overflow-y-auto rounded-t-3xl sm:rounded-2xl bg-[#121217] border border-white/12 p-5 sm:p-6 pb-[max(1.25rem,env(safe-area-inset-bottom))] text-[#F5F5F7] relative z-10 shadow-2xl"
             >
               <div className="flex justify-between items-center mb-3">
                 <h3 className="font-bold text-base tracking-tight flex items-center gap-2">
@@ -1851,6 +1844,7 @@ export const RoomPage: React.FC = () => {
           </div>
         )}
       </AnimatePresence>
+
     </div>
   );
 };

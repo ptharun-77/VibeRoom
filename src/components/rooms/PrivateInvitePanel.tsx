@@ -162,15 +162,15 @@ export const PrivateInvitePanel: React.FC<PrivateInvitePanelProps> = ({
   }
 
   return (
-    <div className="rounded-[22px] bg-[#17112F]/75 border border-[#F09ACB]/30 p-4 sm:p-5 space-y-4">
+    <div className="rounded-2xl bg-[#121217] border border-violet-500/35 p-4 sm:p-5 space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-xl bg-[#F09ACB]/18 border border-[#F09ACB]/35 flex items-center justify-center text-[#F09ACB]">
+          <div className="w-8 h-8 rounded-xl bg-violet-500/15 border border-violet-400/35 flex items-center justify-center text-[#C4B5FD]">
             <Lock className="w-4 h-4" />
           </div>
           <div>
-            <h3 className="text-sm font-bold text-[#F8F4FC]">Private Room Invitations</h3>
-            <p className="text-[11px] text-[#C4B8D4]">
+            <h3 className="text-sm font-bold text-[#F5F5F7]">Private Room Invitations</h3>
+            <p className="text-[11px] text-[#B4B4C4]">
               Only authenticated users with a valid link or code can join.
             </p>
           </div>
@@ -209,23 +209,24 @@ export const PrivateInvitePanel: React.FC<PrivateInvitePanelProps> = ({
       ) : issuedInvite && statusMeta?.status === 'active' ? (
         <div className="space-y-3">
           {/* Shareable Link */}
-          <div className="space-y-1">
-            <label className="text-[11px] font-semibold text-[#C4B8D4] flex items-center gap-1.5">
-              <Link2 className="w-3.5 h-3.5 text-[#B69AFF]" />
+          <div className="space-y-1.5">
+            <label className="text-[11px] font-semibold text-[#B4B4C4] flex items-center gap-1.5">
+              <Link2 className="w-3.5 h-3.5 text-[#1DB954]" />
               <span>Shareable Invite Link</span>
             </label>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
               <input
                 type="text"
                 readOnly
                 value={issuedInvite.invite_url}
                 aria-label="Private room invite URL"
-                className="flex-1 min-w-0 bg-white/[0.06] border border-white/14 rounded-xl px-3 py-2 text-xs text-[#F8F4FC] font-mono outline-none select-all"
+                className="flex-1 min-w-0 min-h-[40px] bg-[#0A0A0D] border border-white/12 rounded-xl px-3 py-2 text-xs text-[#F5F5F7] font-mono outline-none select-all"
               />
               <LiquidButton
                 variant="primary"
                 size="sm"
                 onClick={() => void handleCopy(issuedInvite.invite_url, 'link')}
+                className="shrink-0"
               >
                 {copiedField === 'link' ? (
                   <>
@@ -243,27 +244,28 @@ export const PrivateInvitePanel: React.FC<PrivateInvitePanelProps> = ({
           </div>
 
           {/* Human-Readable Code */}
-          <div className="space-y-1">
-            <label className="text-[11px] font-semibold text-[#C4B8D4] flex items-center gap-1.5">
-              <KeyRound className="w-3.5 h-3.5 text-[#F09ACB]" />
+          <div className="space-y-1.5">
+            <label className="text-[11px] font-semibold text-[#B4B4C4] flex items-center gap-1.5">
+              <KeyRound className="w-3.5 h-3.5 text-[#C4B5FD]" />
               <span>Invitation Code</span>
             </label>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
               <input
                 type="text"
                 readOnly
                 value={issuedInvite.invite_code}
                 aria-label="Private room invite code"
-                className="flex-1 min-w-0 bg-white/[0.06] border border-white/14 rounded-xl px-3 py-2 text-xs text-[#F09ACB] font-mono font-bold tracking-wider outline-none select-all"
+                className="flex-1 min-w-0 min-h-[40px] bg-[#0A0A0D] border border-white/12 rounded-xl px-3 py-2 text-xs text-[#C4B5FD] font-mono font-bold tracking-wider outline-none select-all"
               />
               <LiquidButton
                 variant="glass"
                 size="sm"
                 onClick={() => void handleCopy(issuedInvite.invite_code, 'code')}
+                className="shrink-0"
               >
                 {copiedField === 'code' ? (
                   <>
-                    <Check className="w-3.5 h-3.5 text-[#F09ACB]" />
+                    <Check className="w-3.5 h-3.5 text-[#1DB954]" />
                     <span>Copied</span>
                   </>
                 ) : (

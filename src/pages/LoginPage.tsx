@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { motion } from 'framer-motion';
 import { Radio, Lock, Mail, AlertCircle, CheckCircle2, Loader2 } from 'lucide-react';
 import { useAuthStore } from '../stores/useAuthStore';
 import { LiquidButton } from '../components/ui/LiquidButton';
@@ -92,24 +91,20 @@ export const LoginPage: React.FC = () => {
   const activeError = errorMessage || sessionExpiredMessage;
 
   return (
-    <div className="max-w-md mx-auto px-4 py-16 space-y-6">
-      <div className="text-center space-y-2.5">
-        <motion.div
-          whileHover={{ scale: 1.08, rotate: 6 }}
-          className="w-14 h-14 rounded-full bg-gradient-to-br from-[#F09ACB] via-[#D85CBA] to-[#8B5CF6] flex items-center justify-center mx-auto shadow-[0_0_30px_rgba(240,154,203,0.45)] border border-white/25"
-        >
-          <Radio className="w-7 h-7 text-[#F8F4FC]" />
-        </motion.div>
-        <h1 className="text-3xl font-bold text-[#F8F4FC] tracking-tight">
-          Welcome back to VibeRoom
+    <div className="max-w-md mx-auto py-8 sm:py-14 space-y-6">
+      <div className="text-center space-y-2">
+        <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#1DB954] to-[#8B5CF6] flex items-center justify-center mx-auto shadow-lg">
+          <Radio className="w-6 h-6 text-[#0A0A0D]" />
+        </div>
+        <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#F5F5F7] tracking-tight">
+          Welcome back
         </h1>
-        <p className="text-xs text-[#C4B8D4]">
-          Enter your credentials to tune into live synchronized music lounges.
+        <p className="text-xs sm:text-sm text-[#B4B4C4]">
+          Sign in to join synchronized music rooms.
         </p>
       </div>
 
-      <div className="liquid-glass-panel rounded-[28px] p-7 space-y-5 relative overflow-hidden">
-        <span className="absolute inset-x-0 top-0 h-[1px] bg-gradient-to-r from-transparent via-[#F09ACB]/55 to-transparent pointer-events-none" />
+      <div className="vr-surface rounded-2xl p-5 sm:p-7 space-y-4">
 
         {activeError && (
           <div
@@ -158,7 +153,7 @@ export const LoginPage: React.FC = () => {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 disabled={isSubmitting}
-                className="w-full bg-white/[0.06] border border-white/14 focus:border-[#F09ACB]/65 focus:bg-white/[0.09] rounded-2xl pl-10 pr-4 py-3 text-xs text-[#F8F4FC] outline-none transition placeholder-[#968AA8] disabled:opacity-60"
+                className="w-full min-h-[44px] bg-[#0A0A0D] border border-white/[0.12] focus:border-[#1DB954] rounded-xl pl-10 pr-4 py-2.5 text-sm text-[#F5F5F7] outline-none transition placeholder-[#7C7C8E] disabled:opacity-60"
               />
             </div>
           </div>
@@ -177,7 +172,7 @@ export const LoginPage: React.FC = () => {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 disabled={isSubmitting}
-                className="w-full bg-white/[0.06] border border-white/14 focus:border-[#F09ACB]/65 focus:bg-white/[0.09] rounded-2xl pl-10 pr-4 py-3 text-xs text-[#F8F4FC] outline-none transition placeholder-[#968AA8] disabled:opacity-60"
+                className="w-full min-h-[44px] bg-[#0A0A0D] border border-white/[0.12] focus:border-[#1DB954] rounded-xl pl-10 pr-4 py-2.5 text-sm text-[#F5F5F7] outline-none transition placeholder-[#7C7C8E] disabled:opacity-60"
               />
             </div>
           </div>
@@ -200,9 +195,9 @@ export const LoginPage: React.FC = () => {
           </LiquidButton>
         </form>
 
-        <p className="text-center text-xs text-[#C4B8D4] pt-1">
+        <p className="text-center text-xs text-[#B4B4C4] pt-1">
           New listener?{' '}
-          <Link to="/register" className="text-[#F09ACB] hover:text-[#F8F4FC] font-semibold transition">
+          <Link to="/register" className="text-[#1DB954] hover:text-[#1ed760] font-semibold transition">
             Create an account
           </Link>
         </p>

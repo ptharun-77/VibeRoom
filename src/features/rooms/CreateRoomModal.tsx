@@ -78,41 +78,43 @@ export const CreateRoomModal: React.FC<CreateRoomModalProps> = ({ isOpen, onClos
   return (
     <AnimatePresence>
       {isOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-          {/* Liquid backdrop with heavy blur */}
+        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+          {/* Backdrop */}
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={resetAndClose}
-            className="fixed inset-0 bg-[#100F22]/80 backdrop-blur-xl"
+            className="fixed inset-0 bg-black/80 backdrop-blur-md"
           />
 
-          {/* Modal Card with 3D Spring Zoom */}
+          {/* Responsive Dialog / Mobile Bottom Sheet */}
           <motion.div
-            initial={{ scale: 0.9, opacity: 0, y: 20 }}
-            animate={{ scale: 1, opacity: 1, y: 0 }}
-            exit={{ scale: 0.9, opacity: 0, y: 20 }}
-            transition={{ type: 'spring', stiffness: 350, damping: 28 }}
-            className="liquid-glass-panel rounded-[28px] w-full max-w-lg p-6 sm:p-8 text-[#F8F4FC] relative z-10 overflow-hidden"
+            initial={{ opacity: 0, y: 24 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 24 }}
+            transition={{ duration: 0.2, ease: 'easeOut' }}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Create a Music Room"
+            className="w-full max-w-lg max-h-[92dvh] overflow-y-auto rounded-t-3xl sm:rounded-2xl bg-[#121217] border border-white/12 p-5 sm:p-7 pb-[max(1.25rem,env(safe-area-inset-bottom))] text-[#F5F5F7] relative z-10 shadow-2xl"
           >
-            {/* Top Light Flare */}
-            <span className="absolute inset-x-0 top-0 h-[1px] bg-gradient-to-r from-transparent via-[#F09ACB]/60 to-transparent pointer-events-none" />
-
             <button
               type="button"
               onClick={resetAndClose}
-              className="absolute top-5 right-5 p-1.5 rounded-full text-[#C4B8D4] hover:text-[#F8F4FC] hover:bg-white/10 transition cursor-pointer"
+              className="absolute top-4 right-4 w-9 h-9 flex items-center justify-center rounded-full text-[#B4B4C4] hover:text-[#F5F5F7] hover:bg-white/10 transition cursor-pointer"
               aria-label="Close"
             >
               <X className="w-5 h-5" />
             </button>
 
-            <div className="flex items-center gap-2.5 mb-5">
-              <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#F09ACB]/25 to-[#8B5CF6]/25 border border-[#F09ACB]/35 flex items-center justify-center">
-                <Sparkles className="w-4 h-4 text-[#F09ACB]" />
+            <div className="flex items-center gap-2.5 mb-4 pr-10">
+              <div className="w-9 h-9 rounded-xl bg-[#1DB954]/15 border border-[#1DB954]/35 flex items-center justify-center shrink-0">
+                <Sparkles className="w-4 h-4 text-[#1DB954]" />
               </div>
-              <h2 className="text-xl font-bold text-[#F8F4FC] tracking-tight">Create a Music Room</h2>
+              <h2 className="font-display text-lg sm:text-xl font-bold text-[#F5F5F7] tracking-tight">
+                Create a Music Room
+              </h2>
             </div>
 
             {formError && (
@@ -146,7 +148,7 @@ export const CreateRoomModal: React.FC<CreateRoomModalProps> = ({ isOpen, onClos
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   disabled={isSubmitting}
-                  className="w-full bg-white/[0.06] border border-white/14 focus:border-[#F09ACB]/65 focus:bg-white/[0.09] rounded-2xl px-4 py-2.5 text-sm outline-none text-[#F8F4FC] transition placeholder-[#968AA8] disabled:opacity-60"
+                  className="w-full min-h-[44px] bg-[#0A0A0D] border border-white/12 focus:border-[#1DB954] rounded-xl px-3.5 py-2.5 text-sm outline-none text-[#F5F5F7] transition placeholder-[#7C7C8E] disabled:opacity-60"
                 />
               </div>
 
@@ -161,7 +163,7 @@ export const CreateRoomModal: React.FC<CreateRoomModalProps> = ({ isOpen, onClos
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
                   disabled={isSubmitting}
-                  className="w-full bg-white/[0.06] border border-white/14 focus:border-[#F09ACB]/65 focus:bg-white/[0.09] rounded-2xl px-4 py-2.5 text-sm outline-none text-[#F8F4FC] transition placeholder-[#968AA8] disabled:opacity-60"
+                  className="w-full min-h-[44px] bg-[#0A0A0D] border border-white/12 focus:border-[#1DB954] rounded-xl px-3.5 py-2.5 text-sm outline-none text-[#F5F5F7] transition placeholder-[#7C7C8E] disabled:opacity-60"
                 />
               </div>
 
@@ -169,24 +171,22 @@ export const CreateRoomModal: React.FC<CreateRoomModalProps> = ({ isOpen, onClos
                 <label className="block text-[11px] font-semibold text-gray-400 uppercase tracking-wider mb-2">
                   Select Room Mood
                 </label>
-                <div className="grid grid-cols-5 gap-2">
+                <div className="grid grid-cols-3 sm:grid-cols-5 gap-2">
                   {ALL_MOODS.map((m) => (
-                    <motion.button
+                    <button
                       key={m.id}
                       type="button"
-                      whileHover={{ scale: 1.05 }}
-                      whileTap={{ scale: 0.95 }}
                       onClick={() => setMood(m.id)}
                       disabled={isSubmitting}
-                      className={`flex flex-col items-center justify-center p-2.5 rounded-2xl border text-xs font-medium transition cursor-pointer ${
+                      className={`min-h-[60px] flex flex-col items-center justify-center p-2 rounded-xl border text-xs font-medium transition cursor-pointer ${
                         mood === m.id
-                          ? `bg-gradient-to-br ${m.bgGradient} border-[#F8F4FC]/75 text-[#F8F4FC] shadow-lg`
-                          : 'bg-white/[0.05] border-white/12 text-[#C4B8D4] hover:border-white/25'
+                          ? `bg-gradient-to-br ${m.bgGradient} border-[#1DB954] text-[#F5F5F7]`
+                          : 'bg-[#0A0A0D] border-white/10 text-[#B4B4C4] hover:border-white/25'
                       }`}
                     >
-                      <span className="text-xl mb-1">{m.emoji}</span>
+                      <span className="text-lg mb-1">{m.emoji}</span>
                       <span className="truncate w-full text-center text-[11px]">{m.label}</span>
-                    </motion.button>
+                    </button>
                   ))}
                 </div>
               </div>
@@ -199,7 +199,7 @@ export const CreateRoomModal: React.FC<CreateRoomModalProps> = ({ isOpen, onClos
                   value={genre}
                   onChange={(e) => setGenre(e.target.value)}
                   disabled={isSubmitting}
-                  className="w-full bg-[#17112F] border border-white/14 focus:border-[#B69AFF]/65 rounded-2xl px-4 py-2.5 text-sm outline-none text-[#F8F4FC] transition cursor-pointer"
+                  className="w-full min-h-[44px] bg-[#0A0A0D] border border-white/12 focus:border-[#1DB954] rounded-xl px-3.5 py-2.5 text-sm outline-none text-[#F5F5F7] transition cursor-pointer"
                 >
                   {ROOM_GENRES.map((g) => (
                     <option key={g} value={g}>
@@ -211,7 +211,7 @@ export const CreateRoomModal: React.FC<CreateRoomModalProps> = ({ isOpen, onClos
 
               {/* Room Visibility Selector (Public vs Private Invite-Only) */}
               <div className="pt-2 border-t border-white/10 space-y-2">
-                <label className="block text-[11px] font-semibold text-[#C4B8D4] uppercase tracking-wider">
+                <label className="block text-[11px] font-semibold text-[#B4B4C4] uppercase tracking-wider">
                   Room Privacy
                 </label>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -219,16 +219,16 @@ export const CreateRoomModal: React.FC<CreateRoomModalProps> = ({ isOpen, onClos
                     type="button"
                     disabled={isSubmitting}
                     onClick={() => setIsPrivate(false)}
-                    className={`p-3 rounded-2xl border text-left transition cursor-pointer flex items-start gap-2.5 ${
+                    className={`p-3 rounded-xl border text-left transition cursor-pointer flex items-start gap-2.5 ${
                       !isPrivate
-                        ? 'bg-white/[0.1] border-[#B69AFF] text-[#F8F4FC] shadow-[0_0_16px_rgba(182,154,255,0.22)]'
-                        : 'bg-white/[0.04] border-white/12 text-[#C4B8D4] hover:border-white/25'
+                        ? 'bg-[#1DB954]/12 border-[#1DB954] text-[#F5F5F7]'
+                        : 'bg-[#0A0A0D] border-white/10 text-[#B4B4C4] hover:border-white/25'
                     }`}
                   >
-                    <Globe className="w-4 h-4 text-[#B69AFF] shrink-0 mt-0.5" />
+                    <Globe className="w-4 h-4 text-[#1DB954] shrink-0 mt-0.5" />
                     <div>
-                      <p className="text-xs font-bold text-[#F8F4FC]">Public Room</p>
-                      <p className="text-[11px] text-[#968AA8] leading-snug mt-0.5">
+                      <p className="text-xs font-bold text-[#F5F5F7]">Public Room</p>
+                      <p className="text-[11px] text-[#7C7C8E] leading-snug mt-0.5">
                         Open to everyone in public discovery
                       </p>
                     </div>
@@ -238,16 +238,16 @@ export const CreateRoomModal: React.FC<CreateRoomModalProps> = ({ isOpen, onClos
                     type="button"
                     disabled={isSubmitting}
                     onClick={() => setIsPrivate(true)}
-                    className={`p-3 rounded-2xl border text-left transition cursor-pointer flex items-start gap-2.5 ${
+                    className={`p-3 rounded-xl border text-left transition cursor-pointer flex items-start gap-2.5 ${
                       isPrivate
-                        ? 'bg-[#F09ACB]/15 border-[#F09ACB] text-[#F8F4FC] shadow-[0_0_18px_rgba(240,154,203,0.25)]'
-                        : 'bg-white/[0.04] border-white/12 text-[#C4B8D4] hover:border-white/25'
+                        ? 'bg-violet-500/15 border-[#8B5CF6] text-[#F5F5F7]'
+                        : 'bg-[#0A0A0D] border-white/10 text-[#B4B4C4] hover:border-white/25'
                     }`}
                   >
-                    <Lock className="w-4 h-4 text-[#F09ACB] shrink-0 mt-0.5" />
+                    <Lock className="w-4 h-4 text-[#C4B5FD] shrink-0 mt-0.5" />
                     <div>
-                      <p className="text-xs font-bold text-[#F8F4FC]">Private Room</p>
-                      <p className="text-[11px] text-[#968AA8] leading-snug mt-0.5">
+                      <p className="text-xs font-bold text-[#F5F5F7]">Private Room</p>
+                      <p className="text-[11px] text-[#7C7C8E] leading-snug mt-0.5">
                         Invite-only via secure link &amp; code
                       </p>
                     </div>

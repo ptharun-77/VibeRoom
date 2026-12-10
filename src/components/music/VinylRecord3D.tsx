@@ -19,8 +19,8 @@ export const VinylRecord3D: React.FC<VinylRecord3DProps> = ({
   if (!track) return null;
 
   return (
-    <div className="relative w-full max-w-lg mx-auto py-6 flex items-center justify-center select-none">
-      {/* 3D Stage Container */}
+    <div className="relative w-full max-w-md mx-auto py-3 sm:py-5 flex items-center justify-center select-none overflow-hidden">
+      {/* Stage Container */}
       <div
         ref={ref}
         style={transformStyle}
@@ -31,28 +31,28 @@ export const VinylRecord3D: React.FC<VinylRecord3DProps> = ({
       >
         {/* Ambient Backlight Aura matching track cover */}
         <div
-          className="absolute -inset-10 rounded-full blur-3xl opacity-35 transition-all duration-1000 -z-10"
+          className="absolute -inset-8 rounded-full blur-3xl opacity-30 transition-all duration-1000 -z-10"
           style={{
-            background: 'radial-gradient(circle, rgba(139, 92, 246, 0.4) 0%, rgba(99, 102, 241, 0.1) 70%, transparent 100%)',
-            transform: isPlaying ? 'scale(1.15)' : 'scale(1)',
+            background: 'radial-gradient(circle, rgba(29, 185, 84, 0.35) 0%, rgba(139, 92, 246, 0.14) 70%, transparent 100%)',
+            transform: isPlaying ? 'scale(1.1)' : 'scale(1)',
           }}
         />
 
-        {/* 1. Realistic Glossy Vinyl Record (Slides out from jacket sleeve) */}
+        {/* 1. Glossy Vinyl Record (Bounded slide so 320px mobile never overflows) */}
         <motion.div
           animate={{
-            x: isPlaying ? 100 : 25,
+            x: isPlaying ? 46 : 12,
             rotate: isPlaying ? 360 : 0,
           }}
           transition={{
             x: { type: 'spring', stiffness: 120, damping: 20 },
             rotate: {
-              duration: 2.2, // ~33 1/3 RPM realism
+              duration: 2.2,
               repeat: isPlaying ? Infinity : 0,
               ease: 'linear',
             },
           }}
-          className="w-56 h-56 sm:w-64 sm:h-64 rounded-full vinyl-disc relative flex items-center justify-center shadow-2xl z-0"
+          className="w-40 h-40 sm:w-56 sm:h-56 rounded-full vinyl-disc relative flex items-center justify-center shadow-2xl z-0"
         >
           {/* Conic specular reflection light sheen */}
           <div className="absolute inset-0 rounded-full vinyl-sheen opacity-40 pointer-events-none" />
@@ -64,19 +64,19 @@ export const VinylRecord3D: React.FC<VinylRecord3DProps> = ({
           <div className="absolute inset-20 rounded-full border border-white/[0.04]" />
 
           {/* Center Record Paper Label with Artwork */}
-          <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-full overflow-hidden border-2 border-white/20 relative shadow-inner flex items-center justify-center">
+          <div className="w-14 h-14 sm:w-20 sm:h-20 rounded-full overflow-hidden border-2 border-white/20 relative shadow-inner flex items-center justify-center">
             <img
               src={track.artwork_url || track.cover_url}
               alt={track.title}
               className="w-full h-full object-cover"
             />
             {/* Center Spindle Hole */}
-            <div className="w-4 h-4 rounded-full bg-[#050608] border border-white/40 absolute z-20 shadow-inner" />
+            <div className="w-3.5 h-3.5 rounded-full bg-[#0A0A0D] border border-white/40 absolute z-20 shadow-inner" />
           </div>
         </motion.div>
 
         {/* 2. Textured Album Jacket Sleeve */}
-        <div className="w-56 h-56 sm:w-64 sm:h-64 rounded-2xl overflow-hidden liquid-glass border border-white/15 shadow-[0_25px_50px_-12px_rgba(0,0,0,0.85)] relative z-10 transition-transform">
+        <div className="w-40 h-40 sm:w-56 sm:h-56 rounded-2xl overflow-hidden bg-[#121217] border border-white/15 shadow-[0_20px_45px_rgba(0,0,0,0.8)] relative z-10 transition-transform">
           <img
             src={track.artwork_url || track.cover_url}
             alt={track.title}

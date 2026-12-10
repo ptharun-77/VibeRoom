@@ -528,12 +528,12 @@ export const YouTubeStagePlayer: React.FC<YouTubeStagePlayerProps> = ({
   return (
     <div className="w-full space-y-3">
       {/* Official YouTube IFrame Container — zero overlays obscuring video, branding, or ads */}
-      <div className="relative w-full aspect-video rounded-2xl overflow-hidden bg-black border border-[#F8F4FC]/16 shadow-[0_20px_50px_rgba(10,6,22,0.78)]">
+      <div className="relative w-full aspect-video rounded-xl sm:rounded-2xl overflow-hidden bg-black border border-white/10 shadow-xl">
         <div ref={containerRef} className="w-full h-full" />
 
         {isLoadingApi && !localError && (
-          <div className="absolute inset-0 flex flex-col items-center justify-center bg-[#100F22]/85 text-xs text-[#C4B8D4] gap-2 pointer-events-none">
-            <div className="w-6 h-6 rounded-full border-2 border-[#F09ACB] border-t-transparent animate-spin" />
+          <div className="absolute inset-0 flex flex-col items-center justify-center bg-[#0A0A0D]/85 text-xs text-[#B4B4C4] gap-2 pointer-events-none">
+            <div className="w-6 h-6 rounded-full border-2 border-[#1DB954] border-t-transparent animate-spin" />
             <span>Loading official YouTube player...</span>
           </div>
         )}
@@ -541,15 +541,15 @@ export const YouTubeStagePlayer: React.FC<YouTubeStagePlayerProps> = ({
 
       {/* Role-aware status / Listener Local Pause & Autoplay controls (strictly outside iframe) */}
       {!canControl && !localError && (
-        <div className="rounded-2xl bg-[#17112F]/75 border border-[#F8F4FC]/14 px-4 py-2.5 text-xs flex flex-wrap items-center justify-between gap-2.5">
-          <div className="flex items-center gap-2 text-[#C4B8D4] text-left">
+        <div className="rounded-xl bg-[#0A0A0D]/80 border border-white/10 px-3.5 py-2.5 text-xs flex flex-wrap items-center justify-between gap-2.5">
+          <div className="flex items-center gap-2 text-[#B4B4C4] text-left">
             <span
               className={`w-2 h-2 rounded-full shrink-0 ${
                 isLocallyPaused
                   ? 'bg-amber-400'
                   : isAuthoritativePlaying
-                  ? 'bg-[#F09ACB] animate-pulse'
-                  : 'bg-[#968AA8]'
+                  ? 'bg-[#1DB954] animate-pulse'
+                  : 'bg-[#7C7C8E]'
               }`}
             />
             <span>
@@ -591,10 +591,10 @@ export const YouTubeStagePlayer: React.FC<YouTubeStagePlayerProps> = ({
       {autoplayBlocked && !isLocallyPaused && !localError && (
         <div
           role="status"
-          className="rounded-2xl bg-[#8B5CF6]/18 border border-[#B69AFF]/40 px-4 py-2.5 text-xs text-[#F8F4FC] flex flex-wrap items-center justify-between gap-2.5"
+          className="rounded-xl bg-violet-500/15 border border-violet-400/35 px-3.5 py-2.5 text-xs text-[#F5F5F7] flex flex-wrap items-center justify-between gap-2.5"
         >
           <div className="flex items-center gap-2">
-            <Volume2 className="w-4 h-4 text-[#F09ACB] shrink-0" />
+            <Volume2 className="w-4 h-4 text-[#C4B5FD] shrink-0" />
             <span>
               Browser autoplay blocked automatic start. Click to join live audio playback.
             </span>

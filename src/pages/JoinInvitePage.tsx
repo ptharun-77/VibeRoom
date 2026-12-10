@@ -31,7 +31,7 @@ export const JoinInvitePage: React.FC = () => {
 
   const [inviteInput, setInviteInput] = useState(initialInput);
   const [validation, setValidation] = useState<InvitationValidationResult | null>(null);
-  const [isValidating, setIsValidating] = useState(false);
+  const [isValidating, setIsValidating] = useState(Boolean(initialInput.trim()));
   const [isAccepting, setIsAccepting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -39,6 +39,7 @@ export const JoinInvitePage: React.FC = () => {
     const cleaned = extractInviteTokenOrCode(raw);
     if (!cleaned) {
       setValidation(null);
+      setIsValidating(false);
       return;
     }
 
@@ -89,53 +90,45 @@ export const JoinInvitePage: React.FC = () => {
   const moodInfo = validation?.mood ? MOOD_CONFIGS[validation.mood] : null;
 
   return (
-    <div className="max-w-lg mx-auto pt-8 sm:pt-12 px-2 space-y-6">
-      <div className="text-center space-y-2.5">
-        <div className="w-14 h-14 rounded-full bg-gradient-to-br from-[#F09ACB] via-[#D85CBA] to-[#8B5CF6] flex items-center justify-center mx-auto shadow-[0_0_28px_rgba(240,154,203,0.4)] border border-white/25">
-          <Lock className="w-6 h-6 text-[#F8F4FC]" />
+    <div className="max-w-lg mx-auto py-6 sm:py-12 space-y-5">
+      <div className="text-center space-y-2">
+        <div className="w-12 h-12 rounded-2xl bg-violet-500/15 border border-violet-400/35 flex items-center justify-center mx-auto">
+          <Lock className="w-5 h-5 text-[#C4B5FD]" />
         </div>
-        <h1 className="text-2xl sm:text-3xl font-bold text-[#F8F4FC] tracking-tight">
-          Join Private Listening Room
+        <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#F5F5F7] tracking-tight">
+          Join Private Room
         </h1>
-        <p className="text-xs sm:text-sm text-[#C4B8D4] max-w-md mx-auto">
-          Paste an invitation link or enter the Host&apos;s invitation code (e.g.{' '}
-          <span className="font-mono text-[#F09ACB]">VR-XXXX-XXXX</span>).
+        <p className="text-xs sm:text-sm text-[#B4B4C4] max-w-md mx-auto">
+          Paste an invite URL or enter the Host&apos;s code (e.g.{' '}
+          <span className="font-mono text-[#C4B5FD]">VR-XXXX-XXXX</span>).
         </p>
       </div>
 
-      <div className="liquid-glass-panel rounded-[28px] p-6 sm:p-7 space-y-5 relative overflow-hidden">
-        <span className="absolute inset-x-0 top-0 h-[1px] bg-gradient-to-r from-transparent via-[#F09ACB]/55 to-transparent pointer-events-none" />
-
+      <div className="vr-surface rounded-2xl p-4 sm:p-6 space-y-4">
         <form onSubmit={handleCheckSubmit} className="space-y-3">
-          <label className="block text-[11px] font-semibold text-[#C4B8D4] uppercase tracking-wider">
+          <label className="block text-[11px] font-semibold text-[#B4B4C4] uppercase tracking-wider">
             Invitation Link or Code
           </label>
           <div className="flex flex-col sm:flex-row gap-2.5">
             <div className="relative flex-1">
-              <KeyRound className="w-4 h-4 absolute left-3.5 top-3 text-[#968AA8]" />
+              <KeyRound className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#7C7C8E]" />
               <input
                 type="text"
                 value={inviteInput}
                 onChange={(e) => setInviteInput(e.target.value)}
-                placeholder="Paste /join/... URL or VR-XXXX-XXXX"
-                className="w-full bg-white/[0.06] border border-white/14 focus:border-[#F09ACB]/65 rounded-2xl pl-10 pr-4 py-2.5 text-xs text-[#F8F4FC] outline-none placeholder-[#968AA8]"
+                placeholder="Paste /join/... link or VR-XXXX-XXXX"
+                className="w-full min-h-[42px] bg-[#0A0A0D] border border-white/[0.12] focus:border-[#1DB954] rounded-xl pl-10 pr-4 py-2 text-sm text-[#F5F5F7] outline-none placeholder-[#7C7C8E]"
               />
             </div>
             <LiquidButton
               type="submit"
               variant="glass"
-              size="sm"
-              disabled={isValidating || !inviteInput.trim()}
-              className="py-2.5 px-4 shrink-0"
+              size="md"
+              isLoading={isValidating}
+              disabled={!inviteInput.trim()}
+              className="shrink-0"
             >
-              {isValidating ? (
-                <>
-                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                  <span>Checking...</span>
-                </>
-              ) : (
-                <span>Verify Invite</span>
-              )}
+              <span>{isValidating ? 'Checking...' : 'Verify'}</span>
             </LiquidButton>
           </div>
         </form>
@@ -143,7 +136,7 @@ export const JoinInvitePage: React.FC = () => {
         {error && (
           <div
             role="alert"
-            className="rounded-2xl bg-rose-950/55 border border-rose-400/40 px-4 py-3 text-xs text-rose-100 flex items-start gap-2.5"
+            className="rounded-xl bg-rose-950/60 border border-rose-500/40 px-4 py-3 text-xs text-rose-100 flex items-start gap-2.5"
           >
             <AlertCircle className="w-4 h-4 text-rose-300 shrink-0 mt-0.5" />
             <span>{error}</span>
@@ -151,16 +144,16 @@ export const JoinInvitePage: React.FC = () => {
         )}
 
         {isValidating && (
-          <div className="py-6 flex flex-col items-center gap-2 text-xs text-[#C4B8D4]">
-            <Loader2 className="w-5 h-5 animate-spin text-[#F09ACB]" />
-            <span>Validating invitation securely...</span>
+          <div className="py-5 flex flex-col items-center gap-2 text-xs text-[#B4B4C4]">
+            <Loader2 className="w-5 h-5 animate-spin text-[#1DB954]" />
+            <span>Verifying invitation...</span>
           </div>
         )}
 
         {!isValidating && validation && !validation.valid && (
           <div
             role="status"
-            className="rounded-2xl bg-rose-500/12 border border-rose-400/35 p-4 space-y-2 text-xs"
+            className="rounded-xl bg-rose-500/10 border border-rose-500/35 p-4 space-y-1.5 text-xs"
           >
             <div className="flex items-center gap-2 font-bold text-rose-200">
               {validation.status === 'expired' ? (
@@ -176,27 +169,29 @@ export const JoinInvitePage: React.FC = () => {
                   : 'Invalid Invitation'}
               </span>
             </div>
-            <p className="text-[#C4B8D4] leading-relaxed">{validation.message}</p>
+            <p className="text-[#B4B4C4] leading-relaxed">{validation.message}</p>
           </div>
         )}
 
         {!isValidating && validation?.valid && (
-          <div className="rounded-[22px] bg-white/[0.06] border border-[#F09ACB]/40 p-5 space-y-4">
+          <div className="rounded-xl bg-[#181822] border border-[#1DB954]/40 p-4 sm:p-5 space-y-4">
             <div className="flex items-start justify-between gap-3">
-              <div className="space-y-1">
-                <div className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#F09ACB]">
+              <div className="space-y-1 min-w-0">
+                <div className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#1DB954]">
                   <CheckCircle2 className="w-3.5 h-3.5" />
-                  <span>Verified Private Room Invite</span>
+                  <span>Verified Private Invite</span>
                 </div>
-                <h2 className="text-xl font-bold text-[#F8F4FC]">{validation.room_name}</h2>
-                <p className="text-xs text-[#C4B8D4]">
-                  Hosted by <strong className="text-[#F8F4FC]">{validation.host_name || 'Host'}</strong>
+                <h2 className="font-display text-lg sm:text-xl font-bold text-[#F5F5F7] truncate">
+                  {validation.room_name}
+                </h2>
+                <p className="text-xs text-[#B4B4C4]">
+                  Hosted by <strong className="text-[#F5F5F7]">{validation.host_name || 'Host'}</strong>
                   {validation.genre ? ` · ${validation.genre}` : ''}
                 </p>
               </div>
 
               {moodInfo && (
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#17112F]/80 border border-white/15 text-xs font-semibold text-[#F8F4FC] shrink-0">
+                <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/[0.07] border border-white/10 text-xs font-semibold text-[#F5F5F7] shrink-0">
                   <span>{moodInfo.emoji}</span>
                   <span>{moodInfo.label}</span>
                 </span>
@@ -204,7 +199,7 @@ export const JoinInvitePage: React.FC = () => {
             </div>
 
             {validation.already_member && (
-              <p className="text-xs text-emerald-200 bg-emerald-500/15 border border-emerald-400/30 rounded-xl px-3 py-2">
+              <p className="text-xs text-emerald-200 bg-emerald-500/15 border border-emerald-400/30 rounded-lg px-3 py-2">
                 You are already a member of this private room.
               </p>
             )}
@@ -213,34 +208,22 @@ export const JoinInvitePage: React.FC = () => {
               variant="primary"
               size="lg"
               className="w-full"
-              disabled={isAccepting}
+              isLoading={isAccepting}
               onClick={() => void handleAcceptInvite()}
             >
-              {isAccepting ? (
-                <>
-                  <Loader2 className="w-4 h-4 animate-spin" />
-                  <span>Joining Private Room...</span>
-                </>
-              ) : (
-                <>
-                  <span>
-                    {validation.already_member
-                      ? 'Enter Private Room'
-                      : 'Accept Invite & Join Room'}
-                  </span>
-                  <ArrowRight className="w-4 h-4" />
-                </>
-              )}
+              <span>
+                {validation.already_member
+                  ? 'Enter Private Room'
+                  : 'Accept Invite & Join Room'}
+              </span>
+              {!isAccepting && <ArrowRight className="w-4 h-4" />}
             </LiquidButton>
           </div>
         )}
 
-        <div className="pt-2 border-t border-white/10 text-center">
-          <Link
-            to="/discover"
-            className="text-xs text-[#C4B8D4] hover:text-[#F8F4FC] transition"
-          >
-            ← Browse public rooms instead
+        <div className="pt-2 border-t border-white/[0.08] text-center">
+          <Link to="/discover" className="text-xs text-[#B4B4C4] hover:text-[#F5F5F7] transition">
+            ← Browse public rooms
           </Link>
         </div>
       </div>

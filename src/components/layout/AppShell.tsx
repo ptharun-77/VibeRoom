@@ -1,12 +1,14 @@
 import React, { useState } from 'react';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
-import { motion, AnimatePresence } from 'framer-motion';
 import { Navbar } from './Navbar';
+import { Sidebar } from './Sidebar';
+import { MobileBottomNav } from './MobileBottomNav';
 import { GlobalAudioPlayer } from '../music/GlobalAudioPlayer';
 import { AtmosphericBackground } from '../music/AtmosphericBackground';
 import { CreateRoomModal } from '../../features/rooms/CreateRoomModal';
 import { useRoomStore } from '../../stores/useRoomStore';
 import { useAuthStore } from '../../stores/useAuthStore';
+import { usePlayerStore } from '../../stores/usePlayerStore';
 
 export const AppShell: React.FC = () => {
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
@@ -14,6 +16,7 @@ export const AppShell: React.FC = () => {
   const navigate = useNavigate();
   const activeRoom = useRoomStore((state) => state.activeRoom);
   const user = useAuthStore((state) => state.user);
+  const hasCurrentTrack = usePlayerStore((state) => Boolean(state.currentTrack));
 
   const handleOpenCreateModal = () => {
     if (!user) {
@@ -23,33 +26,34 @@ export const AppShell: React.FC = () => {
     setIsCreateModalOpen(true);
   };
 
-  const isHomeRoute = location.pathname === '/';
+  // Reserve bottom space on mobile/desktop so neither mini-player nor fixed mobile nav overlaps content
+  const mainBottomPadding = hasCurrentTrack
+    ? 'pb-40 md:pb-28'
+    : 'pb-24 md:pb-12';
 
   return (
-    <div className="min-h-screen text-[#F8F4FC] flex flex-col selection:bg-[#F09ACB]/35 selection:text-[#F8F4FC] relative overflow-x-hidden">
-      {/* Dynamic Atmospheric Ambient Background */}
+    <div className="min-h-screen bg-[#0A0A0D] text-[#F5F5F7] flex flex-col relative overflow-x-hidden">
+      {/* Subtle Moody Backdrop */}
       <AtmosphericBackground mood={activeRoom?.mood || user?.favorite_mood || 'chill'} />
 
-      {/* Centered Floating Pill Navigation Bar */}
+      {/* Mobile & Tablet Top Bar */}
       <Navbar onOpenCreateModal={handleOpenCreateModal} />
 
-      {/* Main Content Viewport */}
-      <main className="flex-1 min-w-0 relative z-10 w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 pb-32 sm:pb-24">
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={location.pathname}
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -10 }}
-            transition={{ duration: 0.22, ease: 'easeOut' }}
-          >
-            <Outlet context={{ openCreateModal: handleOpenCreateModal }} />
-          </motion.div>
-        </AnimatePresence>
-      </main>
+      <div className="flex-1 flex relative z-10 w-full max-w-[1480px] mx-auto">
+        {/* Desktop Persistent Navigation Rail */}
+        <Sidebar onOpenCreateModal={handleOpenCreateModal} />
 
-      {/* Floating Compact Now Playing Bar (always mounts audio; hides bar on desktop Home where panel lives) */}
-      <GlobalAudioPlayer hideBarOnDesktop={isHomeRoute} />
+        {/* Main Scrollable Content Viewport */}
+        <main className={`flex-1 min-w-0 px-3 sm:px-6 lg:px-8 pt-3 sm:pt-5 ${mainBottomPadding}`}>
+          <Outlet context={{ openCreateModal: handleOpenCreateModal }} />
+        </main>
+      </div>
+
+      {/* Responsive Persistent Music Player (Mini-player above bottom nav on mobile; full bar on md+) */}
+      <GlobalAudioPlayer />
+
+      {/* Mobile-First Fixed Bottom Navigation */}
+      <MobileBottomNav />
 
       {/* Create Room Modal */}
       <CreateRoomModal

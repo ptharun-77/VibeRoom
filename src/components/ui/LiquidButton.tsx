@@ -1,11 +1,21 @@
 import React from 'react';
-import { motion } from 'framer-motion';
-import { useMagnetic } from '../../hooks/useMagnetic';
+import { Loader2 } from 'lucide-react';
 import { cn } from '../../utils/cn';
 
+export type ButtonVariant =
+  | 'primary'
+  | 'secondary'
+  | 'glass'
+  | 'accent'
+  | 'danger'
+  | 'ghost';
+
+export type ButtonSize = 'sm' | 'md' | 'lg' | 'icon';
+
 interface LiquidButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
-  variant?: 'primary' | 'glass' | 'accent' | 'danger';
-  size?: 'sm' | 'md' | 'lg';
+  variant?: ButtonVariant;
+  size?: ButtonSize;
+  isLoading?: boolean;
   magnetic?: boolean;
   glow?: boolean;
   children: React.ReactNode;
@@ -14,66 +24,55 @@ interface LiquidButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement
 export const LiquidButton: React.FC<LiquidButtonProps> = ({
   variant = 'primary',
   size = 'md',
-  magnetic = true,
-  glow = true,
+  isLoading = false,
   className,
   children,
   onClick,
   disabled,
+  type = 'button',
   ...props
 }) => {
-  const { ref, magneticStyle, handleMouseMove, handleMouseLeave } = useMagnetic(magnetic ? 0.2 : 0);
-
-  const sizeClasses = {
-    sm: 'px-3.5 py-1.5 text-xs rounded-full',
-    md: 'px-5 py-2.5 text-sm rounded-full',
-    lg: 'px-7 py-3.5 text-base font-semibold rounded-full',
+  const sizeClasses: Record<ButtonSize, string> = {
+    sm: 'min-h-[36px] px-3.5 py-1.5 text-xs rounded-full',
+    md: 'min-h-[42px] px-5 py-2.5 text-sm rounded-full',
+    lg: 'min-h-[48px] px-6 py-3 text-sm sm:text-base font-semibold rounded-full',
+    icon: 'w-10 h-10 min-w-[40px] min-h-[40px] p-0 rounded-full',
   };
 
-  const variantClasses = {
+  const variantClasses: Record<ButtonVariant, string> = {
     primary:
-      'bg-[#F8F4FC] hover:bg-white text-[#17112F] font-semibold shadow-lg shadow-[#17112F]/40 border border-white/80',
+      'bg-[#1DB954] hover:bg-[#1ed760] active:bg-[#17a349] text-[#07150C] font-semibold shadow-sm border border-[#1DB954]',
+    secondary:
+      'bg-[#F5F5F7] hover:bg-white text-[#0A0A0D] font-semibold shadow-sm border border-white/80',
     glass:
-      'bg-white/[0.08] hover:bg-white/[0.14] text-[#F8F4FC] border border-[#F8F4FC]/16 hover:border-[#B69AFF]/50 shadow-md backdrop-blur-xl',
+      'bg-white/[0.07] hover:bg-white/[0.12] active:bg-white/[0.16] text-[#F5F5F7] border border-white/12 hover:border-white/22',
     accent:
-      'bg-gradient-to-r from-[#F09ACB] via-[#D85CBA] to-[#8B5CF6] text-[#F8F4FC] font-semibold shadow-lg shadow-[#8B5CF6]/30 border border-white/25 hover:border-white/50',
+      'bg-[#8B5CF6] hover:bg-[#9970f8] active:bg-[#7c4dff] text-white font-semibold shadow-sm border border-violet-400/35',
     danger:
-      'bg-rose-500/14 hover:bg-rose-500/24 text-rose-200 border border-rose-400/30 hover:border-rose-300/60',
+      'bg-rose-500/14 hover:bg-rose-500/24 active:bg-rose-500/30 text-rose-200 border border-rose-500/35 hover:border-rose-400/55',
+    ghost:
+      'bg-transparent hover:bg-white/[0.07] active:bg-white/[0.12] text-[#B4B4C4] hover:text-[#F5F5F7] border border-transparent',
   };
+
+  const isDisabled = Boolean(disabled || isLoading);
 
   return (
-    <motion.button
-      ref={ref}
-      style={magneticStyle}
-      onMouseMove={handleMouseMove}
-      onMouseLeave={handleMouseLeave}
+    <button
+      type={type}
       onClick={onClick}
-      disabled={disabled}
-      whileHover={{ scale: disabled ? 1 : 1.02 }}
-      whileTap={{ scale: disabled ? 1 : 0.97 }}
-      transition={{ type: 'spring', stiffness: 400, damping: 25 }}
+      disabled={isDisabled}
       className={cn(
-        'relative inline-flex items-center justify-center gap-2 font-medium overflow-hidden transition-all duration-300 cursor-pointer select-none group',
+        'inline-flex items-center justify-center gap-2 font-medium transition-all duration-150 select-none cursor-pointer active:scale-[0.97]',
+        'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1DB954] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0A0A0D]',
         sizeClasses[size],
         variantClasses[variant],
-        glow &&
-          (variant === 'accent'
-            ? 'hover:shadow-[0_0_26px_rgba(240,154,203,0.38)]'
-            : variant === 'primary'
-              ? 'hover:shadow-[0_0_24px_rgba(248,244,252,0.28)]'
-              : 'hover:shadow-[0_0_22px_rgba(182,154,255,0.24)]'),
-        disabled && 'opacity-50 cursor-not-allowed pointer-events-none',
+        isDisabled && 'opacity-50 cursor-not-allowed pointer-events-none active:scale-100',
         className
       )}
-      {...(props as any)}
+      {...props}
     >
-      {/* Glossy specular top highlight */}
-      <span className="absolute inset-x-0 top-0 h-[1px] bg-gradient-to-r from-transparent via-white/45 to-transparent pointer-events-none" />
-
-      {/* Moving liquid sheen on hover */}
-      <span className="absolute inset-0 w-1/2 h-full bg-gradient-to-r from-transparent via-white/15 to-transparent -skew-x-12 -translate-x-full group-hover:translate-x-[300%] transition-transform duration-1000 ease-in-out pointer-events-none" />
-
-      <span className="relative z-10 flex items-center gap-2">{children}</span>
-    </motion.button>
+      {isLoading && <Loader2 className="w-4 h-4 animate-spin shrink-0" />}
+      <span className="inline-flex items-center justify-center gap-2">{children}</span>
+    </button>
   );
 };
