@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { useOutletContext, useSearchParams } from 'react-router-dom';
-import { Search, Radio, Filter, PlusCircle, Sparkles, RefreshCw } from 'lucide-react';
+import { Link, useOutletContext, useSearchParams } from 'react-router-dom';
+import { Search, Radio, Filter, PlusCircle, Sparkles, RefreshCw, Lock } from 'lucide-react';
 import type { MoodType, Track } from '../types';
 import { ALL_MOODS, MOOD_CONFIGS } from '../features/mood/moodConfigs';
 import { ROOM_GENRES } from '../services/roomService';
@@ -94,17 +94,26 @@ export const DiscoverPage: React.FC = () => {
           </p>
         </div>
 
-        {outletContext?.openCreateModal && (
-          <LiquidButton
-            variant="primary"
-            size="md"
-            onClick={outletContext.openCreateModal}
-            className="whitespace-nowrap self-start lg:self-auto"
-          >
-            <PlusCircle className="w-4 h-4" />
-            <span>{user ? 'Create Room' : 'Sign In to Create Room'}</span>
-          </LiquidButton>
-        )}
+        <div className="flex flex-wrap items-center gap-2.5 self-start lg:self-auto">
+          <Link to="/join">
+            <LiquidButton variant="glass" size="md" className="whitespace-nowrap">
+              <Lock className="w-4 h-4 text-[#F09ACB]" />
+              <span>Join via Invite</span>
+            </LiquidButton>
+          </Link>
+
+          {outletContext?.openCreateModal && (
+            <LiquidButton
+              variant="primary"
+              size="md"
+              onClick={outletContext.openCreateModal}
+              className="whitespace-nowrap"
+            >
+              <PlusCircle className="w-4 h-4" />
+              <span>{user ? 'Create Room' : 'Sign In to Create Room'}</span>
+            </LiquidButton>
+          )}
+        </div>
       </div>
 
       {roomsError && (

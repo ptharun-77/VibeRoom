@@ -12,6 +12,7 @@ import type {
 } from '../types';
 import {
   createRoom as createRoomInService,
+  fetchPrivateRooms,
   fetchRoomMembers,
   fetchRooms,
   joinRoom as joinRoomInService,
@@ -21,6 +22,7 @@ import {
   type CreateRoomInput,
   type RoomFilterOptions,
 } from '../services/roomService';
+import { createRoomInvitation } from '../services/invitationService';
 import {
   addTrackToQueue as addTrackToQueueInService,
   fetchRoomQueue,
@@ -43,6 +45,9 @@ interface RoomState {
   rooms: Room[];
   isLoadingRooms: boolean;
   roomsError: string | null;
+  privateRooms: Room[];
+  isLoadingPrivateRooms: boolean;
+  privateRoomsError: string | null;
   activeRoom: Room | null;
   members: RoomMember[];
   isLoadingMembers: boolean;
@@ -59,6 +64,7 @@ interface RoomState {
 
   // Discovery & creation actions
   loadRooms: (filters?: RoomFilterOptions) => Promise<void>;
+  loadPrivateRooms: () => Promise<void>;
   createRoom: (
     input: CreateRoomInput,
     hostUser: UserProfile
@@ -152,6 +158,9 @@ export const useRoomStore = create<RoomState>((set, get) => ({
   rooms: [],
   isLoadingRooms: false,
   roomsError: null,
+  privateRooms: [],
+  isLoadingPrivateRooms: false,
+  privateRoomsError: null,
   activeRoom: null,
   members: [],
   isLoadingMembers: false,
@@ -169,7 +178,7 @@ export const useRoomStore = create<RoomState>((set, get) => ({
   loadRooms: async (filters) => {
     set({ isLoadingRooms: true, roomsError: null });
     try {
-      const rooms = await fetchRooms(filters);
+      const rooms = (await fetchRooms(filters)).filter((r) => !r.is_private);
       set({ rooms, isLoadingRooms: false });
     } catch (err) {
       const message = err instanceof Error ? err.message : 'Unable to load rooms.';
@@ -177,18 +186,44 @@ export const useRoomStore = create<RoomState>((set, get) => ({
     }
   },
 
+  loadPrivateRooms: async () => {
+    set({ isLoadingPrivateRooms: true, privateRoomsError: null });
+    try {
+      const privateRooms = await fetchPrivateRooms();
+      set({ privateRooms, isLoadingPrivateRooms: false });
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'Unable to load private rooms.';
+      set({ privateRooms: [], isLoadingPrivateRooms: false, privateRoomsError: message });
+    }
+  },
+
   createRoom: async (input, hostUser) => {
     try {
       const created = await createRoomInService(input, hostUser);
+
+      // For newly created private rooms, immediately issue a hashed invitation via RPC
+      let inviteWarning: string | null = null;
+      if (created.is_private) {
+        try {
+          await createRoomInvitation(created.id);
+        } catch (invErr) {
+          inviteWarning =
+            invErr instanceof Error
+              ? invErr.message
+              : 'Private room created, but invitation could not be generated.';
+        }
+      }
+
       let members: RoomMember[] = [];
-      let membershipError: string | null = null;
+      let membershipError: string | null = inviteWarning;
       try {
         members = await fetchRoomMembers(created.id);
       } catch (memberErr) {
         membershipError =
-          memberErr instanceof Error
+          membershipError ||
+          (memberErr instanceof Error
             ? memberErr.message
-            : 'Room was created, but room members could not be loaded.';
+            : 'Room was created, but room members could not be loaded.');
       }
 
       const syncedRoom: Room = {
@@ -197,7 +232,12 @@ export const useRoomStore = create<RoomState>((set, get) => ({
       };
 
       set((state) => ({
-        rooms: [syncedRoom, ...state.rooms],
+        rooms: syncedRoom.is_private
+          ? state.rooms.filter((r) => !r.is_private)
+          : [syncedRoom, ...state.rooms.filter((r) => !r.is_private)],
+        privateRooms: syncedRoom.is_private
+          ? [syncedRoom, ...state.privateRooms.filter((r) => r.id !== syncedRoom.id)]
+          : state.privateRooms,
         activeRoom: syncedRoom,
         members,
         membershipError,
@@ -217,6 +257,9 @@ export const useRoomStore = create<RoomState>((set, get) => ({
         members,
         isLoadingMembers: false,
         rooms: state.rooms.map((room) =>
+          room.id === roomId ? { ...room, member_count: members.length } : room
+        ),
+        privateRooms: state.privateRooms.map((room) =>
           room.id === roomId ? { ...room, member_count: members.length } : room
         ),
         activeRoom:
@@ -240,6 +283,9 @@ export const useRoomStore = create<RoomState>((set, get) => ({
       set((state) => ({
         members,
         rooms: state.rooms.map((room) =>
+          room.id === roomId ? { ...room, member_count: memberCount } : room
+        ),
+        privateRooms: state.privateRooms.map((room) =>
           room.id === roomId ? { ...room, member_count: memberCount } : room
         ),
         activeRoom:
@@ -266,9 +312,12 @@ export const useRoomStore = create<RoomState>((set, get) => ({
         rooms: state.rooms.map((room) =>
           room.id === roomId ? { ...room, member_count: memberCount } : room
         ),
+        privateRooms: state.privateRooms.filter((room) => room.id !== roomId),
         activeRoom:
           state.activeRoom?.id === roomId
-            ? { ...state.activeRoom, member_count: memberCount }
+            ? state.activeRoom.is_private
+              ? null
+              : { ...state.activeRoom, member_count: memberCount }
             : state.activeRoom,
       }));
       return { error: notMemberMessage };
@@ -308,6 +357,9 @@ export const useRoomStore = create<RoomState>((set, get) => ({
       set((state) => ({
         members,
         rooms: state.rooms.map((room) =>
+          room.id === roomId ? { ...room, member_count: memberCount } : room
+        ),
+        privateRooms: state.privateRooms.map((room) =>
           room.id === roomId ? { ...room, member_count: memberCount } : room
         ),
         activeRoom:

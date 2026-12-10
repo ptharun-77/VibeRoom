@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { X, Globe, Sparkles, AlertCircle, Loader2 } from 'lucide-react';
+import { X, Globe, Lock, Sparkles, AlertCircle, Loader2 } from 'lucide-react';
 import type { MoodType } from '../../types';
 import { ALL_MOODS } from '../mood/moodConfigs';
 import { useRoomStore } from '../../stores/useRoomStore';
@@ -23,6 +23,7 @@ export const CreateRoomModal: React.FC<CreateRoomModalProps> = ({ isOpen, onClos
   const [description, setDescription] = useState('');
   const [mood, setMood] = useState<MoodType>('chill');
   const [genre, setGenre] = useState<string>(ROOM_GENRES[0]);
+  const [isPrivate, setIsPrivate] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -46,7 +47,7 @@ export const CreateRoomModal: React.FC<CreateRoomModalProps> = ({ isOpen, onClos
       description,
       mood,
       genre,
-      isPrivate: false,
+      isPrivate,
     };
 
     const validationError = validateCreateRoomInput(input);
@@ -68,6 +69,7 @@ export const CreateRoomModal: React.FC<CreateRoomModalProps> = ({ isOpen, onClos
     setDescription('');
     setMood('chill');
     setGenre(ROOM_GENRES[0]);
+    setIsPrivate(false);
     setFormError(null);
     onClose();
     navigate(`/room/${room.id}`);
@@ -207,16 +209,49 @@ export const CreateRoomModal: React.FC<CreateRoomModalProps> = ({ isOpen, onClos
                 </select>
               </div>
 
-              {/* V1 Public Room Visibility Notice */}
-              <div className="pt-2 border-t border-white/10 flex items-center justify-between">
-                <div className="flex items-center gap-2.5">
-                  <Globe className="w-4 h-4 text-[#B69AFF]" />
-                  <div>
-                    <p className="text-sm font-semibold text-[#F8F4FC]">Public Room</p>
-                    <p className="text-[11px] text-[#C4B8D4]">
-                      Visible in public room discovery (V1 supports public rooms only)
-                    </p>
-                  </div>
+              {/* Room Visibility Selector (Public vs Private Invite-Only) */}
+              <div className="pt-2 border-t border-white/10 space-y-2">
+                <label className="block text-[11px] font-semibold text-[#C4B8D4] uppercase tracking-wider">
+                  Room Privacy
+                </label>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <button
+                    type="button"
+                    disabled={isSubmitting}
+                    onClick={() => setIsPrivate(false)}
+                    className={`p-3 rounded-2xl border text-left transition cursor-pointer flex items-start gap-2.5 ${
+                      !isPrivate
+                        ? 'bg-white/[0.1] border-[#B69AFF] text-[#F8F4FC] shadow-[0_0_16px_rgba(182,154,255,0.22)]'
+                        : 'bg-white/[0.04] border-white/12 text-[#C4B8D4] hover:border-white/25'
+                    }`}
+                  >
+                    <Globe className="w-4 h-4 text-[#B69AFF] shrink-0 mt-0.5" />
+                    <div>
+                      <p className="text-xs font-bold text-[#F8F4FC]">Public Room</p>
+                      <p className="text-[11px] text-[#968AA8] leading-snug mt-0.5">
+                        Open to everyone in public discovery
+                      </p>
+                    </div>
+                  </button>
+
+                  <button
+                    type="button"
+                    disabled={isSubmitting}
+                    onClick={() => setIsPrivate(true)}
+                    className={`p-3 rounded-2xl border text-left transition cursor-pointer flex items-start gap-2.5 ${
+                      isPrivate
+                        ? 'bg-[#F09ACB]/15 border-[#F09ACB] text-[#F8F4FC] shadow-[0_0_18px_rgba(240,154,203,0.25)]'
+                        : 'bg-white/[0.04] border-white/12 text-[#C4B8D4] hover:border-white/25'
+                    }`}
+                  >
+                    <Lock className="w-4 h-4 text-[#F09ACB] shrink-0 mt-0.5" />
+                    <div>
+                      <p className="text-xs font-bold text-[#F8F4FC]">Private Room</p>
+                      <p className="text-[11px] text-[#968AA8] leading-snug mt-0.5">
+                        Invite-only via secure link &amp; code
+                      </p>
+                    </div>
+                  </button>
                 </div>
               </div>
 

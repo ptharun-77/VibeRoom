@@ -15,6 +15,7 @@ import {
   RefreshCw,
   Users,
   Plus,
+  Lock,
 } from 'lucide-react';
 import type { Track } from '../types';
 import { ALL_MOODS, MOOD_CONFIGS } from '../features/mood/moodConfigs';
@@ -53,6 +54,8 @@ export const HomePage: React.FC = () => {
     isLoadingRooms,
     roomsError,
     loadRooms,
+    privateRooms,
+    loadPrivateRooms,
     activeRoom,
     queue,
     members,
@@ -62,6 +65,12 @@ export const HomePage: React.FC = () => {
   useEffect(() => {
     void loadRooms();
   }, [loadRooms]);
+
+  useEffect(() => {
+    if (user?.id) {
+      void loadPrivateRooms();
+    }
+  }, [user?.id, loadPrivateRooms]);
 
   const handlePreviewTrack = (track: Track) => {
     setCurrentTrack(track);
@@ -313,6 +322,52 @@ export const HomePage: React.FC = () => {
             </div>
           )}
         </section>
+
+        {/* 3b. Your Private Rooms (authenticated members/hosts only; never mixed with public listings) */}
+        {user && (
+          <section className="space-y-3.5">
+            <div className="flex items-center justify-between gap-3">
+              <div className="flex items-center gap-2">
+                <Lock className="w-4 h-4 text-[#F09ACB]" />
+                <h2 className="text-base sm:text-lg font-bold text-[#F8F4FC] tracking-tight">
+                  Your private lounges
+                </h2>
+              </div>
+              <Link
+                to="/join"
+                className="text-xs font-medium text-[#F09ACB] hover:text-[#F8F4FC] transition"
+              >
+                Join with invite →
+              </Link>
+            </div>
+
+            {privateRooms.length > 0 ? (
+              <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+                {privateRooms.slice(0, 4).map((room) => (
+                  <RoomCard key={room.id} room={room} onPreviewTrack={handlePreviewTrack} />
+                ))}
+              </div>
+            ) : (
+              <div className="rounded-[20px] liquid-glass p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <p className="text-xs text-[#C4B8D4]">
+                  Host an invitation-only lounge or redeem a friend&apos;s invite code.
+                </p>
+                <div className="flex items-center gap-2 shrink-0">
+                  <Link to="/join">
+                    <LiquidButton variant="glass" size="sm">
+                      <Lock className="w-3.5 h-3.5 text-[#F09ACB]" />
+                      <span>Join with Invite</span>
+                    </LiquidButton>
+                  </Link>
+                  <LiquidButton variant="primary" size="sm" onClick={openCreateModal}>
+                    <Plus className="w-3.5 h-3.5" />
+                    <span>New Private Room</span>
+                  </LiquidButton>
+                </div>
+              </div>
+            )}
+          </section>
+        )}
 
         {/* 4. Jump Back In (compact horizontal liquid-glass strips) */}
         <section className="space-y-3.5">

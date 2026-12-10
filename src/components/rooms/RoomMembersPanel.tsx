@@ -19,6 +19,7 @@ interface RoomMembersPanelProps {
   members: RoomMember[];
   currentUserId?: string;
   currentUserRole: RoomRole | null;
+  isPrivateRoom?: boolean;
   isLoading: boolean;
   isMutating?: boolean;
   onJoinRoom: () => void;
@@ -42,6 +43,7 @@ export const RoomMembersPanel: React.FC<RoomMembersPanelProps> = ({
   members,
   currentUserId,
   currentUserRole,
+  isPrivateRoom = false,
   isLoading,
   isMutating = false,
   onJoinRoom,
@@ -98,6 +100,10 @@ export const RoomMembersPanel: React.FC<RoomMembersPanelProps> = ({
         {currentUserRole ? (
           <p className="text-[11px] text-gray-400 leading-relaxed">
             {ROLE_META[currentUserRole].description}
+          </p>
+        ) : isPrivateRoom ? (
+          <p className="text-[11px] text-[#C4B8D4] pt-1">
+            Invitation required to join this private room.
           </p>
         ) : (
           <div className="flex items-center justify-between gap-3 pt-1">

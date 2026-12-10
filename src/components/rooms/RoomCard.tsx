@@ -52,10 +52,18 @@ export const RoomCard: React.FC<RoomCardProps> = ({ room, onPreviewTrack }) => {
               <span>{moodConfig.label}</span>
             </span>
 
-            <span className="inline-flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded-full bg-[#17112F]/75 backdrop-blur-md text-[#C4B8D4] border border-white/10">
-              <Users className="w-3 h-3 text-[#B69AFF]" />
-              <span>{listenerCount}</span>
-            </span>
+            <div className="flex items-center gap-1.5">
+              {room.is_private && (
+                <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#F09ACB]/20 backdrop-blur-md text-[#F8F4FC] border border-[#F09ACB]/45">
+                  <Lock className="w-2.5 h-2.5 text-[#F09ACB]" />
+                  <span>Private</span>
+                </span>
+              )}
+              <span className="inline-flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded-full bg-[#17112F]/75 backdrop-blur-md text-[#C4B8D4] border border-white/10">
+                <Users className="w-3 h-3 text-[#B69AFF]" />
+                <span>{listenerCount}</span>
+              </span>
+            </div>
           </div>
 
           {/* Bottom-Right Crisp White Circular Play / Join Button */}

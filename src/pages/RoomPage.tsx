@@ -57,6 +57,7 @@ import { YouTubeStagePlayer } from '../components/music/YouTubeStagePlayer';
 import { AudioWaveformVisualizer } from '../components/music/AudioWaveformVisualizer';
 import { RoomMembersPanel } from '../components/rooms/RoomMembersPanel';
 import { RoomChatPanel } from '../components/rooms/RoomChatPanel';
+import { PrivateInvitePanel } from '../components/rooms/PrivateInvitePanel';
 import { LiquidButton } from '../components/ui/LiquidButton';
 import { GlassCard } from '../components/ui/GlassCard';
 
@@ -136,6 +137,7 @@ export const RoomPage: React.FC = () => {
   } = useRoomStore();
 
   const [isAddSongModalOpen, setIsAddSongModalOpen] = useState(false);
+  const [isInvitePanelOpen, setIsInvitePanelOpen] = useState(false);
   const [modalTab, setModalTab] = useState<'youtube' | 'preset'>('youtube');
   const [activeTab, setActiveTab] = useState<'queue' | 'chat' | 'members'>('queue');
   const [copiedInvite, setCopiedInvite] = useState(false);
@@ -238,6 +240,7 @@ export const RoomPage: React.FC = () => {
         }
 
         setActiveRoom(resolvedRoom);
+        setIsInvitePanelOpen(Boolean(resolvedRoom.is_private && resolvedRoom.created_by === useAuthStore.getState().user?.id));
         await loadRoomMembers(resolvedRoom.id);
         if (isCancelled) return;
 
@@ -817,9 +820,9 @@ export const RoomPage: React.FC = () => {
     return (
       <div className="max-w-4xl mx-auto px-4 sm:px-8 py-16">
         <div className="rounded-3xl liquid-glass border border-white/10 p-10 text-center space-y-4">
-          <Loader2 className="w-8 h-8 text-purple-400 animate-spin mx-auto" />
-          <p className="text-base font-semibold text-white">Tuning into listening room...</p>
-          <p className="text-xs text-gray-400">Loading public room details from VibeRoom.</p>
+          <Loader2 className="w-8 h-8 text-[#F09ACB] animate-spin mx-auto" />
+          <p className="text-base font-semibold text-[#F8F4FC]">Tuning into listening room...</p>
+          <p className="text-xs text-[#C4B8D4]">Loading room details from VibeRoom.</p>
         </div>
       </div>
     );
@@ -828,14 +831,14 @@ export const RoomPage: React.FC = () => {
   if (roomLoadError || roomNotFound || !activeRoom) {
     return (
       <div className="max-w-3xl mx-auto px-4 sm:px-8 py-16">
-        <div className="rounded-3xl liquid-glass border border-white/10 p-10 text-center space-y-4">
-          <AlertCircle className="w-9 h-9 text-red-400 mx-auto" />
-          <h1 className="text-xl font-bold text-white">
-            {roomLoadError ? 'Unable to load listening room' : 'Public room not found'}
+        <div className="rounded-[28px] liquid-glass-panel p-10 text-center space-y-4">
+          <AlertCircle className="w-9 h-9 text-rose-400 mx-auto" />
+          <h1 className="text-xl font-bold text-[#F8F4FC]">
+            {roomLoadError ? 'Unable to load listening room' : 'Room unavailable or private'}
           </h1>
-          <p className="text-xs text-gray-400 max-w-md mx-auto">
+          <p className="text-xs text-[#C4B8D4] max-w-md mx-auto leading-relaxed">
             {roomLoadError ||
-              'This public listening room may have been deleted or does not exist in the current database.'}
+              'This room either does not exist or is an invitation-only private room that requires a valid invite link or code.'}
           </p>
           <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
             {roomLoadError && (
@@ -847,7 +850,35 @@ export const RoomPage: React.FC = () => {
                 Retry
               </LiquidButton>
             )}
+            <LiquidButton variant="accent" size="sm" onClick={() => navigate('/join')}>
+              <Lock className="w-3.5 h-3.5" />
+              <span>Join with Invite</span>
+            </LiquidButton>
             <LiquidButton variant="primary" size="sm" onClick={() => navigate('/discover')}>
+              Back to Discover
+            </LiquidButton>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // Strictly block private room stage view if the user lost membership or is not invited
+  if (activeRoom.is_private && !isMember && !isLoadingMembers) {
+    return (
+      <div className="max-w-3xl mx-auto px-4 sm:px-8 py-16">
+        <div className="rounded-[28px] liquid-glass-panel p-10 text-center space-y-4">
+          <Lock className="w-9 h-9 text-[#F09ACB] mx-auto" />
+          <h1 className="text-xl font-bold text-[#F8F4FC]">Private Room Access Required</h1>
+          <p className="text-xs text-[#C4B8D4] max-w-md mx-auto leading-relaxed">
+            You are not an active member of this private room. Ask the Host for an invitation link or code to join.
+          </p>
+          <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+            <LiquidButton variant="primary" size="sm" onClick={() => navigate('/join')}>
+              <Lock className="w-3.5 h-3.5" />
+              <span>Redeem Invite</span>
+            </LiquidButton>
+            <LiquidButton variant="glass" size="sm" onClick={() => navigate('/discover')}>
               Back to Discover
             </LiquidButton>
           </div>
@@ -887,6 +918,12 @@ export const RoomPage: React.FC = () => {
               <h1 className="text-lg sm:text-2xl font-bold text-[#F8F4FC] tracking-tight truncate max-w-full">
                 {activeRoom?.name}
               </h1>
+              {activeRoom?.is_private && (
+                <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#F09ACB]/18 border border-[#F09ACB]/45 text-[#F8F4FC]">
+                  <Lock className="w-3 h-3 text-[#F09ACB]" />
+                  <span>Private</span>
+                </span>
+              )}
               <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-0.5 rounded-full liquid-pill text-[#F8F4FC]">
                 <span>{moodConfig.emoji}</span>
                 <span>{moodConfig.label}</span>
@@ -945,19 +982,32 @@ export const RoomPage: React.FC = () => {
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5 self-start lg:self-center">
-          <motion.button
-            whileHover={{ scale: 1.04 }}
-            whileTap={{ scale: 0.96 }}
-            onClick={handleCopyRoomLink}
-            className="flex items-center gap-1.5 text-xs font-medium liquid-pill text-[#F8F4FC] px-3.5 py-2 rounded-full cursor-pointer"
-          >
-            {copiedInvite ? (
-              <Check className="w-3.5 h-3.5 text-[#F09ACB]" />
-            ) : (
-              <Share2 className="w-3.5 h-3.5 text-[#B69AFF]" />
-            )}
-            <span>{copiedInvite ? 'Link Copied' : 'Share Room'}</span>
-          </motion.button>
+          {activeRoom?.is_private && currentUserRole === 'host' && (
+            <LiquidButton
+              variant="accent"
+              size="sm"
+              onClick={() => setIsInvitePanelOpen((prev) => !prev)}
+            >
+              <Lock className="w-3.5 h-3.5" />
+              <span>{isInvitePanelOpen ? 'Hide Invites' : 'Invite Friends'}</span>
+            </LiquidButton>
+          )}
+
+          {!activeRoom?.is_private && (
+            <motion.button
+              whileHover={{ scale: 1.04 }}
+              whileTap={{ scale: 0.96 }}
+              onClick={handleCopyRoomLink}
+              className="flex items-center gap-1.5 text-xs font-medium liquid-pill text-[#F8F4FC] px-3.5 py-2 rounded-full cursor-pointer"
+            >
+              {copiedInvite ? (
+                <Check className="w-3.5 h-3.5 text-[#F09ACB]" />
+              ) : (
+                <Share2 className="w-3.5 h-3.5 text-[#B69AFF]" />
+              )}
+              <span>{copiedInvite ? 'Link Copied' : 'Share Room'}</span>
+            </motion.button>
+          )}
 
           <button
             type="button"
@@ -1037,8 +1087,25 @@ export const RoomPage: React.FC = () => {
         )}
       </AnimatePresence>
 
-      {/* Non-Member Join Prompt */}
-      {!currentUserRole && !isLoadingMembers && (
+      {/* Host Private Room Invitation Management Drawer */}
+      <AnimatePresence>
+        {activeRoom?.is_private && isInvitePanelOpen && user && (
+          <motion.div
+            initial={{ opacity: 0, y: -8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
+          >
+            <PrivateInvitePanel
+              roomId={activeRoom.id}
+              userId={user.id}
+              isHost={currentUserRole === 'host'}
+            />
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Non-Member Join Prompt (public rooms only) */}
+      {!activeRoom?.is_private && !currentUserRole && !isLoadingMembers && (
         <div className="rounded-2xl liquid-glass border border-purple-500/30 px-5 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <p className="text-xs text-gray-200">
             You are currently previewing this room. Join as a Listener to suggest songs, vote in the queue, and chat.
@@ -1559,6 +1626,7 @@ export const RoomPage: React.FC = () => {
               members={members}
               currentUserId={user?.id}
               currentUserRole={currentUserRole}
+              isPrivateRoom={Boolean(activeRoom?.is_private)}
               isLoading={isLoadingMembers}
               isMutating={isMembershipBusy}
               onJoinRoom={handleJoinRoom}

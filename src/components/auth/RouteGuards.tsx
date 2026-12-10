@@ -15,6 +15,7 @@ const AuthLoadingGate: React.FC = () => (
 interface LocationState {
   from?: {
     pathname?: string;
+    search?: string;
   };
 }
 
@@ -57,7 +58,7 @@ export const GuestOnlyRoute: React.FC = () => {
       state?.from?.pathname &&
       state.from.pathname !== '/login' &&
       state.from.pathname !== '/register'
-        ? state.from.pathname
+        ? `${state.from.pathname}${state.from.search || ''}`
         : '/';
     return <Navigate to={destination} replace />;
   }

@@ -43,6 +43,7 @@ const ROOM_SELECT_CORE = `
   mood,
   genre,
   community_tag,
+  is_private,
   created_by,
   current_track_id,
   created_at,
@@ -112,6 +113,7 @@ interface RawRoomRow {
   mood: string;
   genre: string;
   community_tag: string | null;
+  is_private?: boolean | null;
   created_by: string;
   current_track_id: string | null;
   created_at: string;
@@ -177,7 +179,7 @@ export function mapRoomRowToRoom(row: RawRoomRow): Room {
     mood: VALID_MOODS.has(row.mood as MoodType) ? (row.mood as MoodType) : 'chill',
     genre: row.genre,
     community_tag: row.community_tag ?? undefined,
-    is_private: false,
+    is_private: Boolean(row.is_private),
     created_by: row.created_by,
     created_at: row.created_at,
     updated_at: row.updated_at,
@@ -205,6 +207,9 @@ function mapRoomDbError(error: unknown, action: 'load' | 'create'): string {
   const err = error as { code?: string; message?: string };
   const msg = (err.message || '').toLowerCase();
 
+  if (err.code === '42703' || (msg.includes('column') && msg.includes('is_private'))) {
+    return 'Private room schema is missing on this database. Apply the Private Rooms SQL migration in staging first.';
+  }
   if (err.code === '42501' || msg.includes('permission denied') || msg.includes('row-level security')) {
     return action === 'create'
       ? 'Permission denied: you must be signed in with INSERT permissions on rooms to create a room.'
@@ -276,6 +281,9 @@ function mapMembershipDbError(
   const rawMessage = err.message || '';
   const msg = rawMessage.toLowerCase();
 
+  if (err.code === '42703' || (msg.includes('column') && msg.includes('is_private'))) {
+    return 'Private room schema is missing on this database. Apply the Private Rooms SQL migration in staging first.';
+  }
   if (err.code === '42501' || msg.includes('permission denied') || msg.includes('row-level security')) {
     if (msg.includes('permission denied for table room_members')) {
       return 'Database permission denied on public.room_members. Verify GRANT SELECT/INSERT/UPDATE/DELETE privileges in staging.';
@@ -344,9 +352,6 @@ export function sortMembersByRole(members: RoomMember[]): RoomMember[] {
 }
 
 export function validateCreateRoomInput(input: CreateRoomInput): string | null {
-  if (input.isPrivate) {
-    return 'Private rooms are temporarily disabled for V1. Only public rooms are supported.';
-  }
   const trimmedName = input.name.trim();
   if (!trimmedName) {
     return 'Room name is required.';
@@ -367,8 +372,8 @@ export function validateCreateRoomInput(input: CreateRoomInput): string | null {
 }
 
 /**
- * Fetches live public rooms from Supabase public.rooms.
- * Works for both anonymous visitors and authenticated users under public-read RLS.
+ * Fetches live PUBLIC rooms from Supabase public.rooms.
+ * Private rooms are strictly excluded from public discovery and search.
  */
 export async function fetchRooms(filters: RoomFilterOptions = {}): Promise<Room[]> {
   if (!isSupabaseConfigured) {
@@ -379,6 +384,7 @@ export async function fetchRooms(filters: RoomFilterOptions = {}): Promise<Room[
     let query = supabase
       .from('rooms')
       .select(selectClause)
+      .eq('is_private', false)
       .order('created_at', { ascending: false });
 
     if (filters.mood && filters.mood !== 'all') {
@@ -407,7 +413,7 @@ export async function fetchRooms(filters: RoomFilterOptions = {}): Promise<Room[
   }
 
   const rows = ((rowsInput ?? []) as unknown) as RawRoomRow[];
-  const mapped = rows.map(mapRoomRowToRoom);
+  const mapped = rows.map(mapRoomRowToRoom).filter((room) => !room.is_private);
 
   const searchQuery = (filters.search || '').trim().toLowerCase();
   if (!searchQuery) {
@@ -426,6 +432,46 @@ export async function fetchRooms(filters: RoomFilterOptions = {}): Promise<Room[
       hostUsername.includes(searchQuery)
     );
   });
+}
+
+/**
+ * Fetches PRIVATE rooms that the signed-in user hosts or has joined.
+ * RLS prevents any non-member from reading private room rows.
+ */
+export async function fetchPrivateRooms(): Promise<Room[]> {
+  if (!isSupabaseConfigured) {
+    throw new Error('Supabase is not configured. Check your staging credentials.');
+  }
+
+  const { data: sessionData, error: sessionErr } = await supabase.auth.getSession();
+  const authUserId = sessionData.session?.user?.id;
+  if (sessionErr || !authUserId) {
+    return [];
+  }
+
+  let { data, error } = await supabase
+    .from('rooms')
+    .select(ROOM_SELECT_FULL)
+    .eq('is_private', true)
+    .order('created_at', { ascending: false });
+  let rowsInput: unknown = data;
+
+  if (error && isRelationPermissionError(error)) {
+    const fallback = await supabase
+      .from('rooms')
+      .select(ROOM_SELECT_CORE)
+      .eq('is_private', true)
+      .order('created_at', { ascending: false });
+    rowsInput = fallback.data;
+    error = fallback.error;
+  }
+
+  if (error) {
+    throw new Error(mapRoomDbError(error, 'load'));
+  }
+
+  const rows = ((rowsInput ?? []) as unknown) as RawRoomRow[];
+  return rows.map(mapRoomRowToRoom).filter((room) => Boolean(room.is_private));
 }
 
 /**
@@ -515,6 +561,7 @@ export async function createRoom(
       description: trimmedDescription || null,
       mood: input.mood,
       genre: input.genre.trim(),
+      is_private: Boolean(input.isPrivate),
       created_by: authUserId,
       current_track_id: defaultTrackId,
     })
@@ -589,6 +636,12 @@ export async function joinRoom(
       alreadyMember: true,
       memberCount: existingMembers.length,
     };
+  }
+
+  if (room.is_private) {
+    throw new Error(
+      'This is an invitation-only private room. Use a valid invitation link or code to join.'
+    );
   }
 
   if (room.created_by === authUserId) {

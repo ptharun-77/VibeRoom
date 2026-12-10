@@ -8,6 +8,7 @@ import { DiscoverPage } from './pages/DiscoverPage';
 import { MoodDiscoveryPage } from './pages/MoodDiscoveryPage';
 import { RoomPage } from './pages/RoomPage';
 import { LibraryPage } from './pages/LibraryPage';
+import { JoinInvitePage } from './pages/JoinInvitePage';
 import { ProfilePage } from './pages/ProfilePage';
 import { LoginPage } from './pages/LoginPage';
 import { RegisterPage } from './pages/RegisterPage';
@@ -34,6 +35,8 @@ export function App() {
             {/* Protected routes requiring an authenticated Supabase session */}
             <Route element={<ProtectedRoute />}>
               <Route path="/room/:roomId" element={<RoomPage />} />
+              <Route path="/join" element={<JoinInvitePage />} />
+              <Route path="/join/:token" element={<JoinInvitePage />} />
               <Route path="/profile" element={<ProfilePage />} />
             </Route>
 

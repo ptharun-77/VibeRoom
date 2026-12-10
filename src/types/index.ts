@@ -126,3 +126,47 @@ export interface MoodConfig {
   accentBorder: string;
 }
 
+export type InvitationValidationStatus = 'valid' | 'invalid' | 'expired' | 'revoked';
+
+export interface IssuedRoomInvitation {
+  invitation_id: string;
+  room_id: string;
+  invite_token: string;
+  invite_code: string;
+  invite_url: string;
+  expires_at: string;
+  created_at: string;
+}
+
+export interface RoomInvitationStatus {
+  has_invitation: boolean;
+  invitation_id?: string;
+  status: 'active' | 'expired' | 'revoked' | 'none';
+  expires_at?: string;
+  revoked_at?: string | null;
+  use_count?: number;
+  last_used_at?: string | null;
+  created_at?: string;
+}
+
+export interface InvitationValidationResult {
+  valid: boolean;
+  status: InvitationValidationStatus;
+  message: string;
+  room_id?: string;
+  room_name?: string;
+  mood?: MoodType;
+  genre?: string;
+  is_private?: boolean;
+  host_name?: string | null;
+  expires_at?: string;
+  already_member?: boolean;
+}
+
+export interface AcceptInvitationResult {
+  room_id: string;
+  already_member: boolean;
+  role: RoomRole;
+}
+
+

@@ -17,7 +17,7 @@ async function runPhase7UnitTests() {
     const roomService = await vite.ssrLoadModule('/src/services/roomService.ts');
     const { validateCreateRoomInput, mapRoomRowToRoom } = roomService;
 
-    console.log('--- TEST 1: Public-only V1 validation ---');
+    console.log('--- TEST 1: Public & Private room validation ---');
     assert.equal(
       validateCreateRoomInput({
         name: 'Late Night Synth',
@@ -28,15 +28,15 @@ async function runPhase7UnitTests() {
       }),
       null
     );
-    assert.match(
+    assert.equal(
       validateCreateRoomInput({
         name: 'Secret Room',
-        description: 'Should reject',
+        description: 'Invite-only listening lounge',
         mood: 'chill',
         genre: 'Lo-Fi',
         isPrivate: true,
-      }) || '',
-      /public rooms/i
+      }),
+      null
     );
     assert.match(
       validateCreateRoomInput({
