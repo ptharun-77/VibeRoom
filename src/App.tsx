@@ -7,6 +7,8 @@ import { HomePage } from './pages/HomePage';
 import { DiscoverPage } from './pages/DiscoverPage';
 import { LoginPage } from './pages/LoginPage';
 import { RegisterPage } from './pages/RegisterPage';
+import { AuthCallbackPage } from './pages/AuthCallbackPage';
+import { ResetPasswordPage } from './pages/ResetPasswordPage';
 import { useAuthStore } from './stores/useAuthStore';
 
 const MoodDiscoveryPage = lazy(() =>
@@ -61,6 +63,10 @@ export function App() {
                 <Route path="/join/:token" element={<JoinInvitePage />} />
                 <Route path="/profile" element={<ProfilePage />} />
               </Route>
+
+              {/* OAuth & Email verification callback and password recovery routes */}
+              <Route path="/auth/callback" element={<AuthCallbackPage />} />
+              <Route path="/reset-password" element={<ResetPasswordPage />} />
 
               {/* Guest-only routes redirecting authenticated users away to the dashboard */}
               <Route element={<GuestOnlyRoute />}>

@@ -1,25 +1,60 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
-import { Sparkles, Radio, ThumbsUp, LogOut, Check, Edit3, AlertCircle } from 'lucide-react';
+import {
+  Sparkles,
+  Radio,
+  ThumbsUp,
+  LogOut,
+  Check,
+  Edit3,
+  AlertCircle,
+  ShieldCheck,
+  Link2,
+  Unlink,
+  Mail,
+} from 'lucide-react';
 import { useAuthStore } from '../stores/useAuthStore';
 import { LiquidButton } from '../components/ui/LiquidButton';
 import { MOOD_CONFIGS } from '../features/mood/moodConfigs';
 
 export const ProfilePage: React.FC = () => {
   const navigate = useNavigate();
-  const { user, updateProfile, logout } = useAuthStore();
+  const {
+    user,
+    session,
+    identities,
+    authSuccessMessage,
+    updateProfile,
+    loadIdentities,
+    linkGoogleAccount,
+    unlinkIdentityAccount,
+    logout,
+  } = useAuthStore();
   const [isEditingBio, setIsEditingBio] = useState(false);
   const [bioText, setBioText] = useState(user?.bio || '');
   const [savedSuccess, setSavedSuccess] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
   const [isSavingBio, setIsSavingBio] = useState(false);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
+  const [isLinkingGoogle, setIsLinkingGoogle] = useState(false);
+  const [unlinkingId, setUnlinkingId] = useState<string | null>(null);
+  const [identityMessage, setIdentityMessage] = useState<string | null>(null);
+  const [identityError, setIdentityError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (user?.id) {
+      void loadIdentities();
+    }
+  }, [user?.id, loadIdentities]);
 
   if (!user) {
     return <Navigate to="/login" replace />;
   }
 
   const moodConfig = MOOD_CONFIGS[user.favorite_mood || 'chill'] || MOOD_CONFIGS.chill;
+  const googleIdentity = identities.find((id) => id.provider === 'google');
+  const emailIdentity = identities.find((id) => id.provider === 'email');
+  const canUnlinkGoogle = Boolean(googleIdentity && identities.length > 1);
 
   const handleSaveBio = async () => {
     setSaveError(null);
@@ -35,6 +70,32 @@ export const ProfilePage: React.FC = () => {
     setIsEditingBio(false);
     setSavedSuccess(true);
     setTimeout(() => setSavedSuccess(false), 2500);
+  };
+
+  const handleLinkGoogle = async () => {
+    setIdentityError(null);
+    setIdentityMessage(null);
+    setIsLinkingGoogle(true);
+    const { error } = await linkGoogleAccount('/profile');
+    if (error) {
+      setIsLinkingGoogle(false);
+      setIdentityError(error);
+    }
+  };
+
+  const handleUnlinkGoogle = async () => {
+    if (!googleIdentity) return;
+    setIdentityError(null);
+    setIdentityMessage(null);
+    setUnlinkingId(googleIdentity.identity_id);
+    const { error } = await unlinkIdentityAccount(googleIdentity.identity_id);
+    setUnlinkingId(null);
+
+    if (error) {
+      setIdentityError(error);
+    } else {
+      setIdentityMessage('Google sign-in has been unlinked from this account.');
+    }
   };
 
   const handleLogout = async () => {
@@ -76,6 +137,10 @@ export const ProfilePage: React.FC = () => {
               @{user.username}
             </span>
           </div>
+
+          {session?.user?.email && (
+            <p className="text-xs text-[#8E8EA0] truncate">{session.user.email}</p>
+          )}
 
           {isEditingBio ? (
             <div className="mt-2 space-y-2">
@@ -183,6 +248,110 @@ export const ProfilePage: React.FC = () => {
             <p className="text-base font-bold text-[#F5F5F7] mt-0.5">
               {moodConfig.label} {moodConfig.emoji}
             </p>
+          </div>
+        </div>
+      </div>
+
+      {/* Connected Sign-In Methods & Identity Linking */}
+      <div className="vr-surface rounded-2xl p-5 sm:p-6 space-y-4">
+        <div className="flex items-start justify-between gap-3">
+          <div className="space-y-1">
+            <div className="flex items-center gap-2">
+              <ShieldCheck className="w-4 h-4 text-[#1DB954]" />
+              <h2 className="font-display text-base sm:text-lg font-bold text-[#F5F5F7]">
+                Connected Sign-In Methods
+              </h2>
+            </div>
+            <p className="text-xs text-[#B4B4C4]">
+              Link Google to your verified account so you can sign in seamlessly with either method.
+            </p>
+          </div>
+        </div>
+
+        {identityError && (
+          <div
+            role="alert"
+            className="rounded-xl bg-red-500/10 border border-red-500/30 px-3.5 py-2.5 text-xs text-red-200 flex items-start gap-2"
+          >
+            <AlertCircle className="w-4 h-4 text-red-400 shrink-0 mt-0.5" />
+            <span>{identityError}</span>
+          </div>
+        )}
+
+        {(identityMessage || authSuccessMessage) && (
+          <div
+            role="status"
+            className="rounded-xl bg-emerald-500/10 border border-emerald-500/30 px-3.5 py-2.5 text-xs text-emerald-200 flex items-start gap-2"
+          >
+            <Check className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
+            <span>{identityMessage || authSuccessMessage}</span>
+          </div>
+        )}
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div className="rounded-xl bg-white/[0.03] border border-white/[0.08] p-4 flex items-center justify-between gap-3">
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="w-9 h-9 rounded-lg bg-white/[0.06] flex items-center justify-center shrink-0">
+                <Mail className="w-4 h-4 text-[#C4B5FD]" />
+              </div>
+              <div className="min-w-0">
+                <p className="text-sm font-semibold text-[#F5F5F7]">Email &amp; Password</p>
+                <p className="text-xs text-[#8E8EA0] truncate">
+                  {emailIdentity ? 'Connected & verified' : 'Not configured'}
+                </p>
+              </div>
+            </div>
+            <span
+              className={`text-[11px] font-semibold px-2.5 py-1 rounded-full shrink-0 ${
+                emailIdentity
+                  ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30'
+                  : 'bg-white/[0.05] text-[#8E8EA0] border border-white/10'
+              }`}
+            >
+              {emailIdentity ? 'Active' : 'Inactive'}
+            </span>
+          </div>
+
+          <div className="rounded-xl bg-white/[0.03] border border-white/[0.08] p-4 flex items-center justify-between gap-3">
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="w-9 h-9 rounded-lg bg-white flex items-center justify-center shrink-0">
+                <span className="text-xs font-extrabold text-[#121217]">G</span>
+              </div>
+              <div className="min-w-0">
+                <p className="text-sm font-semibold text-[#F5F5F7]">Google OAuth</p>
+                <p className="text-xs text-[#8E8EA0] truncate">
+                  {googleIdentity ? 'Linked to this account' : 'Not linked yet'}
+                </p>
+              </div>
+            </div>
+
+            {googleIdentity ? (
+              canUnlinkGoogle ? (
+                <LiquidButton
+                  variant="glass"
+                  size="sm"
+                  onClick={handleUnlinkGoogle}
+                  isLoading={unlinkingId === googleIdentity.identity_id}
+                >
+                  <Unlink className="w-3.5 h-3.5" />
+                  <span>Unlink</span>
+                </LiquidButton>
+              ) : (
+                <span className="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 shrink-0">
+                  Primary
+                </span>
+              )
+            ) : (
+              <LiquidButton
+                variant="secondary"
+                size="sm"
+                onClick={handleLinkGoogle}
+                isLoading={isLinkingGoogle}
+              >
+                <Link2 className="w-3.5 h-3.5" />
+                <span>Link Google</span>
+              </LiquidButton>
+            )}
           </div>
         </div>
       </div>
